@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JS Eventos & Staffs</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>var db=window.supabase.createClient("https://wshcnhnkwqmymovxtnou.supabase.co","sb_publishable_7T_v36TNE3No9OOzXQ3x9A__pwiLmcn");</script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#0b1220;--panel:#121e31;--panel2:#1a2a42;--line:#2a3c55;--txt:#f4f7fb;--muted:#9fb0c5;--green:#18b978;--gold:#f2b84b;--red:#e46b72}
@@ -62,9 +63,7 @@ button{background:linear-gradient(135deg,#f1ca70,#c8922e);color:#1c1609;border-r
 </section>
 </main>
 <script>
-const URL='https://wshcnhnkwqmymovxtnou.supabase.co';
-const KEY='sb_publishable_7T_v36TNE3No9OOzXQ3x9A__pwiLmcn';
-const db=window.supabase.createClient(URL,KEY);
+// Cliente Supabase inicializado no head antes dos controles da página.
 let roles=[],staff=[],events=[],financeRows=[];
 function show(id){['home','registration','login','dashboard'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));}
 function msg(id,t,cls=''){const e=document.getElementById(id);e.className=cls;e.textContent=t;}
