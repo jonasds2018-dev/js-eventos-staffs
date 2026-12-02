@@ -134,7 +134,7 @@ async function createConvocation(){
  const whatsapp_message=lines.join('\n');
  const whatsappUrl='whatsapp://send?phone=55'+phone+'&text='+encodeURIComponent(whatsapp_message);
  try{
-  const {data:existing,error:checkError}=await db.from('convocations').select('id').eq('event_id',event_id).eq('staff_id',staff_id).maybeSingle();
+  const {data:existing,error:checkError}=await db.from('convocations').select('id,status').eq('event_id',event_id).eq('staff_id',staff_id).maybeSingle();
   if(checkError)throw checkError;
   if(existing&&existing.status!=='cancelled'){alert('Este colaborador já está convocado para este evento.');return;}
   if(existing){const {error:updateError}=await db.from('convocations').update({individual_amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()}).eq('id',existing.id);if(updateError)throw updateError;}else{const {error:insertError}=await db.from('convocations').insert({event_id,staff_id,individual_amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()});if(insertError)throw insertError;}
