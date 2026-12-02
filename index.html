@@ -94,7 +94,8 @@ async function createConvocation(){
  const person=staff.find(s=>s.id===staff_id);
  const event=events.find(e=>e.id===event_id);
  if(!person||!event){alert('Não consegui localizar o evento ou colaborador selecionado. Atualize a página e tente novamente.');return;}
- const phone=String(person.phone||'').replace(/\\D/g,'');
+ let phone=String(person.phone||'').replace(/\D/g,'');
+ if(phone.startsWith('55')&&(phone.length===12||phone.length===13))phone=phone.slice(2);
  if(phone.length<10){alert('Este colaborador não tem um WhatsApp válido cadastrado. Corrija o telefone no cadastro antes de convocar.');return;}
  const date=event.event_date?new Date(event.event_date+'T12:00:00').toLocaleDateString('pt-BR'):'';
  const lines=[
@@ -115,8 +116,8 @@ async function createConvocation(){
  'Por favor, responda esta mensagem confirmando sua disponibilidade.',
  'JS Eventos & Staffs'
  ].filter(Boolean);
- const whatsapp_message=lines.join('\\n');
- const whatsappUrl='https://web.whatsapp.com/send?phone=55'+phone+'&text='+encodeURIComponent(whatsapp_message);
+ const whatsapp_message=lines.join('\n');
+ const whatsappUrl='https://wa.me/55'+phone+'?text='+encodeURIComponent(whatsapp_message);
  const whatsappWindow=window.open('about:blank','_blank');
  try{
   const {data:existing,error:checkError}=await db.from('convocations').select('id').eq('event_id',event_id).eq('staff_id',staff_id).maybeSingle();
