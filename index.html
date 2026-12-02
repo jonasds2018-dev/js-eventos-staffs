@@ -76,7 +76,19 @@ async function claimAdmin(){const {error}=await db.rpc('claim_primary_admin');if
 async function logout(){await db.auth.signOut();document.getElementById('headerActions').classList.add('hidden');show('home');}
 async function openDashboard(){document.getElementById('headerActions').classList.remove('hidden');show('dashboard');try{await Promise.all([loadRoles(),loadStaff(),loadEvents()]);}catch(e){alert('Erro ao carregar painel: '+e.message);}}
 async function loadStaff(){const {data,error}=await db.from('staff').select('*,staff_roles(name)').order('created_at',{ascending:false});if(error)throw error;staff=data||[];document.getElementById('statStaff').textContent=staff.length;document.getElementById('statPending').textContent=staff.filter(x=>x.status==='pending').length;renderStaff();}
-function renderStaff(){const q=(document.getElementById('staffSearch')?.value||'').toLowerCase();const rows=staff.filter(s=>s.full_name.toLowerCase().includes(q)||s.cpf.includes(q));document.getElementById('staffList').innerHTML=rows.map(s=>'<div class="item"><div class="itemhead"><div><b>'+esc(s.full_name)+'</b><div class="muted">'+esc(s.staff_roles?.name||'Função não definida')+' · CPF '+esc(s.cpf)+' · WhatsApp '+esc(s.phone)+'</div><small>Contrato intermitente: <b>'+(s.accepts_intermittent?'Sim':'Não')+'</b></small>'+(s.notes?'<div class="notice"><b>Observação:</b> '+esc(s.notes)+'</div>':'')</div><span class="pill">'+esc(s.status)+'</span></div><div class="actions"><button onclick="setStaffStatus(\''+s.id+'\',\'approved\')">Aprovar</button><button class="danger" onclick="setStaffStatus(\''+s.id+'\',\'rejected\')">Reprovar</button></div></div>').join('')||'<p class="muted">Nenhum cadastro encontrado.</p>';}
+function renderStaff(){
+ const q=(document.getElementById('staffSearch')?.value||'').toLowerCase();
+ const rows=staff.filter(s=>String(s.full_name||'').toLowerCase().includes(q)||String(s.cpf||'').includes(q));
+ document.getElementById('staffList').innerHTML=rows.map(s=>`
+  <div class="item">
+   <div class="itemhead"><div><b>${esc(s.full_name)}</b>
+    <div class="muted">${esc(s.staff_roles?.name||'Função não definida')} · CPF ${esc(s.cpf)} · WhatsApp ${esc(s.phone)}</div>
+    <small>Contrato intermitente: <b>${s.accepts_intermittent?'Sim':'Não'}</b></small>
+    ${s.notes?`<div class="notice"><b>Observação:</b> ${esc(s.notes)}</div>`:''}
+   </div><span class="pill">${esc(s.status)}</span></div>
+   <div class="actions"><button onclick="setStaffStatus('${s.id}','approved')">Aprovar</button><button class="danger" onclick="setStaffStatus('${s.id}','rejected')">Reprovar</button></div>
+  </div>`).join('')||'<p class="muted">Nenhum cadastro encontrado.</p>';
+}
 async function setStaffStatus(id,status){const {error}=await db.from('staff').update({status}).eq('id',id);if(error){alert(error.message);return;}await loadStaff();}
 async function loadEvents(){const {data,error}=await db.from('events').select('*').order('event_date',{ascending:false});if(error)throw error;events=data||[];document.getElementById('statEvents').textContent=events.length;const opts='<option value="">Selecione</option>'+events.map(e=>'<option value="'+e.id+'">'+esc(e.name)+' · '+e.event_date+'</option>').join('');document.getElementById('financeEvent').innerHTML=opts;document.getElementById('eventList').innerHTML=events.map(e=>'<div class="item"><b>'+esc(e.name)+'</b><div class="muted">'+e.event_date+' · Chegada '+(e.staff_arrival||'não informada')+'</div>'+(e.venue_name?'<div>Local: '+esc(e.venue_name)+'</div>':'')+(e.venue_address?'<div>Endereço: '+esc(e.venue_address)+'</div>':'')+(e.staff_entry?'<div>Entrada da equipe: '+esc(e.staff_entry)+'</div>':'')+(e.access_instructions?'<div>Orientações: '+esc(e.access_instructions)+'</div>':'')+'<div class="actions"><button onclick="tabById(\'financeTab\')">Financeiro</button></div></div>').join('')||'<p class="muted">Nenhum evento cadastrado.</p>';}
 function tabById(id){const b=document.querySelector('[data-tab="'+id+'"]');tab(id,b);}
