@@ -117,20 +117,18 @@ async function createConvocation(){
  'JS Eventos & Staffs'
  ].filter(Boolean);
  const whatsapp_message=lines.join('\n');
- const whatsappUrl='https://wa.me/55'+phone+'?text='+encodeURIComponent(whatsapp_message);
- const whatsappWindow=window.open('about:blank','_blank');
+ const whatsappUrl='whatsapp://send?phone=55'+phone+'&text='+encodeURIComponent(whatsapp_message);
  try{
   const {data:existing,error:checkError}=await db.from('convocations').select('id').eq('event_id',event_id).eq('staff_id',staff_id).maybeSingle();
   if(checkError)throw checkError;
-  if(existing){if(whatsappWindow)whatsappWindow.close();alert('Este colaborador já está convocado para este evento.');return;}
+  if(existing){alert('Este colaborador já está convocado para este evento.');return;}
   const {error}=await db.from('convocations').insert({event_id,staff_id,individual_amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()});
   if(error)throw error;
   document.getElementById('convAmount').value='';
   await loadFinance();
-  if(whatsappWindow){whatsappWindow.location.href=whatsappUrl;}
-  else{alert('Convocação salva! O navegador bloqueou a abertura automática do WhatsApp. Clique no link de WhatsApp do colaborador na lista para abrir a mensagem.');}
+  // Abre o esquema nativo do WhatsApp no próprio navegador, sem criar aba em branco.
+  window.location.href=whatsappUrl;
  }catch(err){
-  if(whatsappWindow)whatsappWindow.close();
   alert('Não foi possível salvar a convocação: '+(err.message||String(err)));
  }
 }
