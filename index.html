@@ -1,355 +1,78 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JS EVENTOS E STAFFS</title>
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JS Eventos & Staffs</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:18px;background:#101827;color:white;font-family:Arial,sans-serif}
-header,.card{background:#1b2940;padding:18px;border-radius:13px;margin-bottom:16px}
-h1{color:#38d987;margin:0}
-h2{font-size:19px}
-input,select,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;font-size:15px}
-input,select{background:#101827;color:white;border:1px solid #40516a}
-button{background:#16a765;color:white;border:0;font-weight:bold}
-button.secondary{background:#40516a}
-.hidden{display:none}
-.person{background:#263650;padding:12px;border-radius:9px;margin-top:10px}
-.status{font-weight:bold;color:#38d987}
+:root{--bg:#0b1220;--panel:#121e31;--panel2:#1a2a42;--line:#2a3c55;--txt:#f4f7fb;--muted:#9fb0c5;--green:#18b978;--gold:#f2b84b;--red:#e46b72}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1220,#111e30);color:var(--txt);font:15px Arial,sans-serif}header{padding:22px max(18px,calc((100% - 1120px)/2));background:#111d2e;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}h1{font-size:24px;margin:0;color:#fff}h1 span{color:var(--green)}header p{margin:5px 0 0;color:var(--muted)}main{max-width:1120px;margin:24px auto;padding:0 16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin:0 0 16px;box-shadow:0 12px 30px #0002}h2{font-size:19px;margin:0 0 15px}.muted,small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{display:block;font-size:13px;color:var(--muted);margin:9px 0 5px}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#0b1525;color:var(--txt);font:inherit}textarea{min-height:80px}button,.btn{border:0;border-radius:9px;padding:12px 16px;background:var(--green);color:#062015;font-weight:bold;cursor:pointer}button.secondary{background:#30435e;color:white}button.warn{background:var(--gold);color:#2a1b00}button.danger{background:var(--red);color:#260609}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs button{background:#23354e;color:#e9f2fc}.tabs button.active{background:var(--green);color:#062015}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}.stat{padding:15px;border-radius:12px;background:var(--panel2)}.stat b{display:block;font-size:23px;margin-top:7px}.item{padding:13px;border:1px solid var(--line);border-radius:11px;margin:9px 0;background:#142238}.itemhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:#27445a;color:#b7f4d9;font-size:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{color:#b9c8d9}.notice{padding:12px;border-radius:9px;background:#20354c;color:#d9e9fa;margin:10px 0}.error{color:#ff9a9f}.success{color:#80e6b7}.right{margin-left:auto}@media(max-width:600px){header{padding:18px}main{margin:15px auto}.card{padding:15px}h1{font-size:21px}}
 </style>
 </head>
-
 <body>
-
-<header>
-<h1>JS EVENTOS E STAFFS</h1>
-<p>Gestão de funcionários e convocações</p>
-</header>
-
-<section class="card" id="login">
-<h2>Login do administrador</h2>
-<input id="email" type="email" placeholder="Seu e-mail">
-<input id="senha" type="password" placeholder="Sua senha">
-<button id="botaoEntrar" onclick="entrar()">ENTRAR</button>
-<p id="mensagem"></p>
+<header><div><h1>JS <span>EVENTOS & STAFFS</span></h1><p>Gestão de equipes, eventos e pagamentos</p></div><div id="headerActions" class="hidden"><button class="secondary" onclick="logout()">Sair</button></div></header>
+<main>
+<section id="home">
+ <div class="card"><h2>Cadastro de colaboradores</h2><p class="muted">Faça seu cadastro para participar das próximas oportunidades da JS Eventos & Staffs.</p><div class="actions"><button onclick="show('registration')">Quero me cadastrar</button><button class="secondary" onclick="show('login')">Acesso administrativo</button></div></div>
 </section>
-
-<main id="painel" class="hidden">
-
-<section class="card">
-<p id="usuarioLogado"></p>
-<button class="secondary" onclick="sair()">SAIR</button>
+<section id="registration" class="hidden">
+ <div class="card"><h2>Cadastro de colaborador</h2><p class="muted">Preencha seus dados com atenção. Seus dados serão usados exclusivamente para cadastro e contato sobre oportunidades de trabalho.</p>
+ <form id="staffForm">
+ <div class="grid">
+ <div><label>Nome completo *</label><input name="full_name" required maxlength="140"></div>
+ <div><label>RG *</label><input name="rg" required maxlength="30"></div>
+ <div><label>CPF *</label><input name="cpf" required inputmode="numeric" maxlength="14"></div>
+ <div><label>Chave Pix *</label><input name="pix_key" required maxlength="160"></div>
+ <div><label>WhatsApp com DDD *</label><input name="phone" required inputmode="tel" maxlength="20"></div>
+ <div><label>Função desejada *</label><select name="role_id" id="publicRole" required><option value="">Carregando funções...</option></select></div>
+ </div>
+ <label>Você aceita trabalhar com contrato intermitente? *</label><select name="accepts_intermittent" id="intermittent" required><option value="">Selecione</option><option value="true">Sim</option><option value="false">Não</option></select>
+ <div id="intermittentFields" class="grid hidden"><div><label>CTPS *</label><input name="ctps"></div><div><label>PIS *</label><input name="pis"></div></div>
+ <label>Foto de rosto (JPG/PNG, até 5 MB)</label><input name="photo" id="photo" type="file" accept="image/jpeg,image/png">
+ <label style="display:flex;gap:9px;align-items:flex-start"><input type="checkbox" name="lgpd_consent" required style="width:auto;margin-top:2px"> Autorizo o uso dos dados informados para cadastro, seleção, convocação e contato sobre oportunidades da JS Eventos & Staffs. *</label>
+ <div class="actions"><button type="submit">Enviar cadastro</button><button type="button" class="secondary" onclick="show('home')">Voltar</button></div><p id="registrationMsg"></p>
+ </form></div>
 </section>
-
-<section class="card">
-<h2>Cadastrar funcionário</h2>
-<input id="nome" placeholder="Nome completo">
-<input id="cpf" inputmode="numeric" maxlength="11" placeholder="CPF - somente números">
-<input id="whatsapp" inputmode="tel" placeholder="WhatsApp com DDD">
-<button onclick="cadastrarFuncionario()">CADASTRAR FUNCIONÁRIO</button>
-<p id="msgFuncionario"></p>
+<section id="login" class="hidden"><div class="card"><h2>Área administrativa</h2><p class="muted">Entre com seu e-mail e senha. No primeiro acesso, crie sua senha.</p><label>E-mail</label><input id="adminEmail" type="email" value="jonasds2018@gmail.com"><label>Senha</label><input id="adminPassword" type="password" minlength="8" placeholder="Mínimo de 8 caracteres"><div class="actions"><button onclick="signIn()">Entrar</button><button class="secondary" onclick="signUp()">Criar primeiro acesso</button><button class="secondary" onclick="show('home')">Voltar</button></div><p id="loginMsg"></p></div></section>
+<section id="dashboard" class="hidden">
+ <div class="statgrid"><div class="stat">Colaboradores<b id="statStaff">0</b></div><div class="stat">Pendentes de aprovação<b id="statPending">0</b></div><div class="stat">Eventos cadastrados<b id="statEvents">0</b></div><div class="stat">Pagamentos pendentes<b id="statDue">R$ 0,00</b></div></div>
+ <div class="tabs"><button class="active" data-tab="staffTab" onclick="tab('staffTab',this)">Colaboradores</button><button data-tab="eventsTab" onclick="tab('eventsTab',this)">Eventos</button><button data-tab="financeTab" onclick="tab('financeTab',this)">Financeiro</button><button data-tab="rolesTab" onclick="tab('rolesTab',this)">Funções</button></div>
+ <section id="staffTab" class="card"><div class="itemhead"><h2>Colaboradores</h2><input id="staffSearch" placeholder="Buscar nome ou CPF" oninput="renderStaff()" style="max-width:260px"></div><div id="staffList"></div></section>
+ <section id="eventsTab" class="card hidden"><h2>Novo evento</h2><div class="grid"><div><label>Nome do evento *</label><input id="evName"></div><div><label>Data *</label><input id="evDate" type="date"></div><div><label>Chegada da equipe</label><input id="evArrival" type="time"></div><div><label>Início</label><input id="evStart" type="time"></div><div><label>Encerramento</label><input id="evEnd" type="time"></div><div><label>Prazo de pagamento</label><input id="evDeadline" type="date"></div><div><label>Vagas totais</label><input id="evVacancies" type="number" min="0"></div></div><label>Observações</label><textarea id="evNotes"></textarea><div class="actions"><button onclick="createEvent()">Cadastrar evento</button></div><hr style="border-color:var(--line);margin:20px 0"><h2>Eventos cadastrados</h2><div id="eventList"></div></section>
+ <section id="financeTab" class="card hidden"><h2>Convocações e pagamentos</h2><label>Selecione o evento</label><select id="financeEvent" onchange="loadFinance()"></select><div class="actions"><button class="secondary" onclick="exportExcel()">Baixar Excel do evento</button></div><div id="financeSummary" class="notice">Selecione um evento para consultar.</div><div id="financeList"></div></section>
+ <section id="rolesTab" class="card hidden"><h2>Funções disponíveis</h2><div class="grid"><div><label>Nova função</label><input id="newRole" placeholder="Ex.: Auxiliar de bar"></div><div class="actions" style="align-items:end"><button onclick="createRole()">Adicionar função</button></div></div><div id="roleList"></div></section>
 </section>
-
-<section class="card">
-<h2>Cadastrar evento / jogo</h2>
-<input id="eventoNome" placeholder="Ex.: Paraná Clube x Adversário">
-<input id="eventoData" type="date">
-<button onclick="cadastrarEvento()">CADASTRAR EVENTO</button>
-<p id="msgEvento"></p>
-</section>
-
-<section class="card">
-<h2>Selecionar evento</h2>
-<select id="eventoSelecionado" onchange="carregarConvocacoes()">
-<option value="">Selecione um evento</option>
-</select>
-</section>
-
-<section class="card">
-<h2>Funcionários e convocações</h2>
-<input id="busca" placeholder="Buscar pelo nome..." oninput="mostrarFuncionarios()">
-<div id="lista"></div>
-</section>
-
 </main>
-
 <script>
-
-// CONFIGURAÇÃO DO SUPABASE
-const SUPABASE_URL = "https://fabgvrrnqqgvboaxdaoc.supabase.co";
-const SUPABASE_KEY = "sb_publishable_NppSt7THR4AEsFsMZRSAEg_o2mjEUMP";
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let funcionarios = [];
-let eventos = [];
-let convocacoes = [];
-
-function mensagem(id,texto){
- document.getElementById(id).textContent=texto;
-}
-
-// LOGIN
-async function entrar(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("senha").value;
- const botao=document.getElementById("botaoEntrar");
-
- if(!email||!password){
-  mensagem("mensagem","Informe seu e-mail e sua senha.");
-  return;
- }
-
- botao.disabled=true;
- botao.textContent="ENTRANDO...";
- mensagem("mensagem","Conectando ao sistema...");
-
- try{
-  const {error}=await db.auth.signInWithPassword({email,password});
-
-  if(error) throw error;
-
-  await iniciarPainel();
-
- }catch(error){
-  mensagem("mensagem","Não foi possível entrar: "+error.message);
- }finally{
-  botao.disabled=false;
-  botao.textContent="ENTRAR";
- }
-}
-
-// ABRIR PAINEL
-async function iniciarPainel(){
- try{
-  const {data:{user},error:userError}=await db.auth.getUser();
-
-  if(userError) throw userError;
-  if(!user) throw new Error("Usuário não autenticado.");
-
-  const {error}=await db.from("funcionarios").select("id").limit(1);
-
-  if(error) throw error;
-
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("painel").classList.remove("hidden");
-
-  mensagem("usuarioLogado","Administrador: "+user.email);
-
-  await carregarDados();
-
- }catch(error){
-  console.error("Erro ao abrir painel:",error);
-  mensagem("mensagem","Erro ao abrir painel: "+error.message);
- }
-}
-
-// SAIR
-async function sair(){
- await db.auth.signOut();
- location.reload();
-}
-
-// CARREGAR DADOS
-async function carregarDados(){
- const f=await db.from("funcionarios").select("*").order("nome");
- const e=await db.from("eventos").select("*").order("data_evento");
-
- if(f.error) throw f.error;
- if(e.error) throw e.error;
-
- funcionarios=f.data||[];
- eventos=e.data||[];
-
- const select=document.getElementById("eventoSelecionado");
- select.innerHTML='<option value="">Selecione um evento</option>';
-
- eventos.forEach(ev=>{
-  const op=document.createElement("option");
-  op.value=ev.id;
-  op.textContent=ev.nome+(ev.data_evento?" - "+ev.data_evento:"");
-  select.appendChild(op);
- });
-
- mostrarFuncionarios();
- await carregarConvocacoes();
-}
-
-// CADASTRAR FUNCIONÁRIO
-async function cadastrarFuncionario(){
- const nome=document.getElementById("nome").value.trim();
- const cpf=document.getElementById("cpf").value.replace(/\D/g,"");
- const whatsapp=document.getElementById("whatsapp").value.replace(/\D/g,"");
-
- if(!nome||cpf.length!==11||!whatsapp){
-  alert("Preencha nome, CPF com 11 números e WhatsApp.");
-  return;
- }
-
- const {error}=await db.from("funcionarios").insert({nome,cpf,whatsapp});
-
- if(error){
-  mensagem("msgFuncionario","Erro: "+error.message);
-  return;
- }
-
- document.getElementById("nome").value="";
- document.getElementById("cpf").value="";
- document.getElementById("whatsapp").value="";
-
- mensagem("msgFuncionario","Funcionário cadastrado com sucesso!");
- await carregarDados();
-}
-
-// CADASTRAR EVENTO
-async function cadastrarEvento(){
- const nome=document.getElementById("eventoNome").value.trim();
- const data_evento=document.getElementById("eventoData").value||null;
-
- if(!nome){
-  alert("Informe o nome do evento.");
-  return;
- }
-
- const {error}=await db.from("eventos").insert({nome,data_evento});
-
- if(error){
-  mensagem("msgEvento","Erro: "+error.message);
-  return;
- }
-
- document.getElementById("eventoNome").value="";
- document.getElementById("eventoData").value="";
-
- mensagem("msgEvento","Evento cadastrado!");
- await carregarDados();
-}
-
-// CARREGAR CONVOCAÇÕES
-async function carregarConvocacoes(){
- const eventoId=document.getElementById("eventoSelecionado").value;
- convocacoes=[];
-
- if(eventoId){
-  const {data,error}=await db.from("convocacoes").select("*").eq("evento_id",eventoId);
-
-  if(error){
-   alert("Erro ao carregar convocações: "+error.message);
-   return;
-  }
-
-  convocacoes=data||[];
- }
-
- mostrarFuncionarios();
-}
-
-// ALTERAR STATUS
-async function mudarStatus(funcionarioId,status){
- const eventoId=document.getElementById("eventoSelecionado").value;
-
- if(!eventoId){
-  alert("Selecione primeiro um evento.");
-  return;
- }
-
- const {error}=await db.from("convocacoes").upsert(
-  {
-   funcionario_id:funcionarioId,
-   evento_id:eventoId,
-   status:status
-  },
-  {onConflict:"funcionario_id,evento_id"}
- );
-
- if(error){
-  alert("Não foi possível atualizar: "+error.message);
-  return;
- }
-
- await carregarConvocacoes();
-}
-
-// MOSTRAR FUNCIONÁRIOS
-function mostrarFuncionarios(){
- const busca=document.getElementById("busca").value.toLowerCase();
- const eventoId=document.getElementById("eventoSelecionado").value;
- const lista=document.getElementById("lista");
-
- lista.innerHTML="";
-
- const filtrados=funcionarios.filter(f=>
-  f.nome.toLowerCase().includes(busca)
- );
-
- if(!filtrados.length){
-  lista.textContent="Nenhum funcionário cadastrado.";
-  return;
- }
-
- filtrados.forEach(f=>{
-  const c=convocacoes.find(x=>x.funcionario_id===f.id);
-  const status=c?c.status:"Não convocado";
-
-  const div=document.createElement("div");
-  div.className="person";
-
-  const nome=document.createElement("strong");
-  nome.textContent=f.nome;
-
-  const situacao=document.createElement("p");
-  situacao.className="status";
-  situacao.textContent=status;
-
-  const telefone=document.createElement("small");
-  telefone.textContent="WhatsApp: "+f.whatsapp;
-
-  div.append(nome,telefone,situacao);
-
-  if(eventoId){
-   const select=document.createElement("select");
-
-   ["Convocado","Não convocado","Convocação cancelada"].forEach(s=>{
-    const op=document.createElement("option");
-    op.value=s;
-    op.textContent=s;
-    select.appendChild(op);
-   });
-
-   select.value=status;
-   select.onchange=()=>mudarStatus(f.id,select.value);
-   div.appendChild(select);
-
-  }else{
-   const aviso=document.createElement("small");
-   aviso.textContent="Selecione um evento para alterar a situação.";
-   div.appendChild(aviso);
-  }
-
-  lista.appendChild(div);
- });
-}
-
-// VERIFICAR SESSÃO EXISTENTE
-db.auth.getSession().then(({data,error})=>{
- if(error){
-  mensagem("mensagem","Erro ao verificar sessão: "+error.message);
-  return;
- }
-
- if(data.session){
-  iniciarPainel();
- }
-}).catch(error=>{
- mensagem("mensagem","Erro de conexão: "+error.message);
-});
-
+const URL='https://wshcnhnkwqmymovxtnou.supabase.co';
+const KEY='sb_publishable_7T_v36TNE3No9OOzXQ3x9A__pwiLmcn';
+const db=window.supabase.createClient(URL,KEY);
+let roles=[],staff=[],events=[],financeRows=[];
+function show(id){['home','registration','login','dashboard'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));}
+function msg(id,t,cls=''){const e=document.getElementById(id);e.className=cls;e.textContent=t;}
+function brl(n){return Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function tab(id,b){document.querySelectorAll('#dashboard>section').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(id==='financeTab')loadFinance();}
+document.getElementById('intermittent').addEventListener('change',e=>document.getElementById('intermittentFields').classList.toggle('hidden',e.target.value!=='true'));
+async function loadRoles(){const {data,error}=await db.from('staff_roles').select('id,name').eq('active',true).order('name');if(error)throw error;roles=data||[];const opts='<option value="">Selecione</option>'+roles.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join('');document.getElementById('publicRole').innerHTML=opts;document.getElementById('roleList').innerHTML=roles.map(r=>'<div class="item">'+esc(r.name)+'</div>').join('');}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('staffForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,fd=new FormData(f),b=f.querySelector('button[type=submit]');b.disabled=true;msg('registrationMsg','Enviando cadastro...');try{const intermittent=fd.get('accepts_intermittent')==='true';const cpf=String(fd.get('cpf')).replace(/\D/g,'');if(cpf.length!==11)throw Error('Confira o CPF: ele deve ter 11 números.');let photo_path=null;const file=document.getElementById('photo').files[0];if(file){if(file.size>5242880)throw Error('A foto deve ter no máximo 5 MB.');const path='cadastros/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from('staff-private').upload(path,file);if(up.error)throw up.error;photo_path=path;}const row={full_name:fd.get('full_name').trim(),rg:fd.get('rg').trim(),cpf,pix_key:fd.get('pix_key').trim(),phone:String(fd.get('phone')).replace(/\D/g,''),role_id:fd.get('role_id'),accepts_intermittent:intermittent,ctps:intermittent?String(fd.get('ctps')).trim():null,pis:intermittent?String(fd.get('pis')).trim():null,photo_path,lgpd_consent:true,lgpd_consent_at:new Date().toISOString(),status:'pending'};if(intermittent&&(!row.ctps||!row.pis))throw Error('Informe CTPS e PIS para contrato intermitente.');const {error}=await db.from('staff').insert(row);if(error)throw error;f.reset();document.getElementById('intermittentFields').classList.add('hidden');msg('registrationMsg','Cadastro enviado! Aguarde a análise da equipe.','success');}catch(err){msg('registrationMsg','Não foi possível enviar: '+err.message,'error');}finally{b.disabled=false;}});
+async function signUp(){const email=document.getElementById('adminEmail').value.trim().toLowerCase(),password=document.getElementById('adminPassword').value;if(email!=='jonasds2018@gmail.com'){msg('loginMsg','O primeiro administrador está restrito ao e-mail autorizado.','error');return;}if(password.length<8){msg('loginMsg','Crie uma senha com pelo menos 8 caracteres.','error');return;}const {data,error}=await db.auth.signUp({email,password});if(error){msg('loginMsg',error.message,'error');return;}if(data.session){await claimAdmin();}else{msg('loginMsg','Cadastro iniciado. Confira seu e-mail para confirmar a conta e depois entre no sistema.','success');}}
+async function signIn(){const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPassword').value;const {error}=await db.auth.signInWithPassword({email,password});if(error){msg('loginMsg',error.message,'error');return;}await claimAdmin();}
+async function claimAdmin(){const {error}=await db.rpc('claim_primary_admin');if(error){msg('loginMsg','Não foi possível liberar o administrador: '+error.message,'error');await db.auth.signOut();return;}await openDashboard();}
+async function logout(){await db.auth.signOut();document.getElementById('headerActions').classList.add('hidden');show('home');}
+async function openDashboard(){document.getElementById('headerActions').classList.remove('hidden');show('dashboard');try{await Promise.all([loadRoles(),loadStaff(),loadEvents()]);}catch(e){alert('Erro ao carregar painel: '+e.message);}}
+async function loadStaff(){const {data,error}=await db.from('staff').select('*,staff_roles(name)').order('created_at',{ascending:false});if(error)throw error;staff=data||[];document.getElementById('statStaff').textContent=staff.length;document.getElementById('statPending').textContent=staff.filter(x=>x.status==='pending').length;renderStaff();}
+function renderStaff(){const q=(document.getElementById('staffSearch')?.value||'').toLowerCase();const rows=staff.filter(s=>s.full_name.toLowerCase().includes(q)||s.cpf.includes(q));document.getElementById('staffList').innerHTML=rows.map(s=>'<div class="item"><div class="itemhead"><div><b>'+esc(s.full_name)+'</b><div class="muted">'+esc(s.staff_roles?.name||'Função não definida')+' · CPF '+esc(s.cpf)+' · WhatsApp '+esc(s.phone)+'</div><small>Contrato intermitente: '+(s.accepts_intermittent?'Sim':'Não')+'</small></div><span class="pill">'+esc(s.status)+'</span></div><div class="actions"><button onclick="setStaffStatus(\''+s.id+'\',\'approved\')">Aprovar</button><button class="danger" onclick="setStaffStatus(\''+s.id+'\',\'rejected\')">Reprovar</button></div></div>').join('')||'<p class="muted">Nenhum cadastro encontrado.</p>';}
+async function setStaffStatus(id,status){const {error}=await db.from('staff').update({status}).eq('id',id);if(error){alert(error.message);return;}await loadStaff();}
+async function loadEvents(){const {data,error}=await db.from('events').select('*').order('event_date',{ascending:false});if(error)throw error;events=data||[];document.getElementById('statEvents').textContent=events.length;const opts='<option value="">Selecione</option>'+events.map(e=>'<option value="'+e.id+'">'+esc(e.name)+' · '+e.event_date+'</option>').join('');document.getElementById('financeEvent').innerHTML=opts;document.getElementById('eventList').innerHTML=events.map(e=>'<div class="item"><b>'+esc(e.name)+'</b><div class="muted">'+e.event_date+' · Chegada '+(e.staff_arrival||'não informada')+'</div><div class="actions"><button onclick="tabById(\'financeTab\')">Financeiro</button></div></div>').join('')||'<p class="muted">Nenhum evento cadastrado.</p>';}
+function tabById(id){const b=document.querySelector('[data-tab="'+id+'"]');tab(id,b);}
+async function createEvent(){const name=document.getElementById('evName').value.trim(),event_date=document.getElementById('evDate').value;if(!name||!event_date){alert('Informe nome e data do evento.');return;}const row={name,event_date,staff_arrival:document.getElementById('evArrival').value||null,event_start:document.getElementById('evStart').value||null,event_end:document.getElementById('evEnd').value||null,payment_deadline:document.getElementById('evDeadline').value||null,vacancies:Number(document.getElementById('evVacancies').value)||null,notes:document.getElementById('evNotes').value,created_by:(await db.auth.getUser()).data.user.id};const {error}=await db.from('events').insert(row);if(error){alert(error.message);return;}['evName','evDate','evArrival','evStart','evEnd','evDeadline','evVacancies','evNotes'].forEach(id=>document.getElementById(id).value='');await loadEvents();alert('Evento cadastrado!');}
+async function createRole(){const name=document.getElementById('newRole').value.trim();if(!name)return;const {error}=await db.from('staff_roles').insert({name});if(error){alert(error.message);return;}document.getElementById('newRole').value='';await loadRoles();}
+async function loadFinance(){const id=document.getElementById('financeEvent').value;if(!id){document.getElementById('financeList').innerHTML='';document.getElementById('financeSummary').textContent='Selecione um evento para consultar.';return;}const {data,error}=await db.from('convocations').select('id,status,individual_amount,staff:staff_id(full_name,phone,pix_key,staff_roles:role_id(name)),payments(amount_paid,status,paid_at)').eq('event_id',id);if(error){document.getElementById('financeSummary').textContent=error.message;return;}financeRows=data||[];const total=financeRows.reduce((a,r)=>a+Number(r.individual_amount||0),0),paid=financeRows.reduce((a,r)=>a+(r.payments||[]).reduce((x,p)=>x+Number(p.amount_paid||0),0),0);document.getElementById('financeSummary').textContent='Convocados: '+financeRows.length+' · Previsto: '+brl(total)+' · Pago: '+brl(paid)+' · Pendente: '+brl(total-paid);document.getElementById('statDue').textContent=brl(total-paid);document.getElementById('financeList').innerHTML=financeRows.map(r=>'<div class="item"><div class="itemhead"><div><b>'+esc(r.staff?.full_name||'Colaborador')+'</b><div class="muted">'+esc(r.staff?.staff_roles?.name||'')+' · '+esc(r.staff?.phone||'')+' · Pix: '+esc(r.staff?.pix_key||'')+'</div></div><b>'+brl(r.individual_amount)+'</b></div><div class="actions"><select id="pay-'+r.id+'" style="max-width:180px"><option value="pending">Pendente</option><option value="paid">Pago</option></select><button onclick="savePayment(\''+r.id+'\',\''+r.individual_amount+'\')">Salvar pagamento</button><select id="status-'+r.id+'" style="max-width:180px"><option value="invited">Convocado</option><option value="confirmed">Confirmou</option><option value="declined">Não confirmou</option><option value="cancelled">Cancelado</option><option value="waitlist">Lista de espera</option><option value="worked">Trabalhou</option><option value="absent">Faltou</option></select><button class="secondary" onclick="saveConvStatus(\''+r.id+'\')">Salvar status</button></div></div>').join('')||'<p class="muted">Nenhuma convocação neste evento.</p>';financeRows.forEach(r=>{const p=(r.payments||[])[0];const sel=document.getElementById('pay-'+r.id);if(sel)sel.value=p?.status||'pending';const st=document.getElementById('status-'+r.id);if(st)st.value=r.status;});}
+async function savePayment(convocation_id,amount){const status=document.getElementById('pay-'+convocation_id).value;const {data:old}=await db.from('payments').select('id').eq('convocation_id',convocation_id).maybeSingle();const row={convocation_id,amount_paid:status==='paid'?Number(amount):0,status,paid_at:status==='paid'?new Date().toISOString():null};const res=old?.id?await db.from('payments').update(row).eq('id',old.id):await db.from('payments').insert(row);if(res.error){alert(res.error.message);return;}await loadFinance();}
+async function saveConvStatus(id){const status=document.getElementById('status-'+id).value;const {error}=await db.from('convocations').update({status}).eq('id',id);if(error)alert(error.message);else await loadFinance();}
+function exportExcel(){if(!financeRows.length){alert('Não há convocações para exportar.');return;}const data=financeRows.map(r=>({Nome:r.staff?.full_name||'',Telefone:r.staff?.phone||'',Função:r.staff?.staff_roles?.name||'',Status:r.status,Valor:Number(r.individual_amount||0),Pagamento:(r.payments||[])[0]?.status||'pending',DataPagamento:(r.payments||[])[0]?.paid_at||'',ChavePix:r.staff?.pix_key||''}));const ws=XLSX.utils.json_to_sheet(data),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Convocados');XLSX.writeFile(wb,'JS-Eventos-Convocados.xlsx');}
+(async()=>{try{await loadRoles();}catch(e){console.warn(e);}const {data}=await db.auth.getSession();if(data.session){const {data:u}=await db.auth.getUser();if(u.user?.email?.toLowerCase()==='jonasds2018@gmail.com')await claimAdmin();}})();
 </script>
-
-</body>
-</html>
+</body></html>
