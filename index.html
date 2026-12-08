@@ -308,7 +308,7 @@ function renderStaff(){
     <small>Contrato intermitente: <b>${s.accepts_intermittent?'Sim':'Não'}</b></small>
     ${s.notes?`<div class="notice"><b>Observação:</b> ${esc(s.notes)}</div>`:''}
    </div></div><span class="pill">${statusLabel}</span></div>
-   <div class="actions">${s.status!=='approved'?'<button onclick="setStaffStatus(\''+s.id+'\',\'approved\')">Aprovar cadastro</button>':''}${s.status!=='rejected'?'<button class="danger" onclick="setStaffStatus(\''+s.id+'\',\'rejected\')">Reprovar cadastro</button>':''}<button class="danger" onclick="excludeStaff(\''+s.id+'\')">Excluir cadastro</button></div>
+   <div class="actions">${s.status!=='approved'?'<button onclick="setStaffStatus(\''+s.id+'\',\'approved\')">Aprovar cadastro</button>':''}${s.status!=='rejected'?'<button class="danger" onclick="setStaffStatus(\''+s.id+'\',\'rejected\')">Reprovar cadastro</button>':''}<button type="button" class="danger" data-staff-id="${s.id}" onclick="window.excludeStaff(this.dataset.staffId)">Excluir cadastro</button></div>
   </div>`;
  }).join('')||'<p class="muted">Nenhum cadastro encontrado.</p>';
 }
@@ -318,8 +318,7 @@ async function excludeStaff(id){
  if(!person){alert('Não encontrei esse cadastro. Atualize a página e tente novamente.');return;}
  if(person.excluded_at){alert('Esse cadastro já está excluído.');return;}
  if(!window.confirm('Deseja realmente excluir '+person.full_name+' do cadastro ativo? O histórico de trabalhos e pagamentos será preservado.'))return;
- const buttons=[...document.querySelectorAll('#staffList button')];
- const button=buttons.find(b=>b.getAttribute('onclick')===("excludeStaff('"+id+"')"));
+ const button=document.querySelector('#staffList button[data-staff-id="'+id+'"]');
  if(button){button.disabled=true;button.textContent='Excluindo...';}
  try{
   const stamp=new Date().toISOString();
