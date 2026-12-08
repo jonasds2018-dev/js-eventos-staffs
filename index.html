@@ -275,19 +275,20 @@ async function signIn(){const email=document.getElementById('adminEmail').value.
 async function claimAdmin(){const {error}=await db.rpc('claim_primary_admin');if(error){msg('loginMsg','Não foi possível liberar o administrador: '+error.message,'error');await db.auth.signOut();return;}await openDashboard();}
 async function logout(){await db.auth.signOut();document.getElementById('headerActions').classList.add('hidden');show('home');}
 async function openDashboard(){document.getElementById('headerActions').classList.remove('hidden');show('dashboard');try{await Promise.all([loadRoles(),loadStaff(),loadEvents()]);}catch(e){alert('Erro ao carregar painel: '+e.message);}}
-async function loadStaff(){const {data,error}=await db.from('staff').select('*,staff_roles(name)').order('created_at',{ascending:false});if(error)throw error;staff=data||[];const active=staff.filter(x=>!x.excluded_at);document.getElementById('statStaff').textContent=active.length;document.getElementById('statPending').textContent=active.filter(x=>x.status==='pending').length;renderStaff();}
+async function loadStaff(){const {data,error}=await db.from('staff').select('*,staff_roles(name)').order('created_at',{ascending:false});if(error)throw error;staff=data||[];const active=staff.filter(x=>!x.excluded_at);await Promise.all(active.map(async person=>{person.photo_url=null;if(person.photo_path){const signed=await db.storage.from('staff-private').createSignedUrl(person.photo_path,3600);if(!signed.error&&signed.data?.signedUrl)person.photo_url=signed.data.signedUrl;}}));document.getElementById('statStaff').textContent=active.length;document.getElementById('statPending').textContent=active.filter(x=>x.status==='pending').length;renderStaff();}
 function renderStaff(){
  const q=(document.getElementById('staffSearch')?.value||'').toLowerCase();
  const rows=staff.filter(s=>!s.excluded_at&&(String(s.full_name||'').toLowerCase().includes(q)||String(s.cpf||'').includes(q)));
  document.getElementById('staffList').innerHTML=rows.map(s=>{
   const statusLabel=s.status==='approved'?'Aprovado':s.status==='rejected'?'Reprovado':'Aguardando aprovação';
+  const photo=s.photo_url?'<img src="'+esc(s.photo_url)+'" alt="Foto de '+esc(s.full_name||'colaborador')+'" style="width:68px;height:68px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex-shrink:0">':'<div style="width:68px;height:68px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--muted);font-size:11px;text-align:center;flex-shrink:0">Sem foto</div>';
   return `
   <div class="item">
-   <div class="itemhead"><div><b>${esc(s.full_name)}</b>
+   <div class="itemhead"><div style="display:flex;gap:14px;align-items:center;min-width:0">${photo}<div><b>${esc(s.full_name)}</b>
     <div class="muted">${esc(s.staff_roles?.name||'Função não definida')} · CPF ${esc(s.cpf)} · WhatsApp ${esc(s.phone)}</div>
     <small>Contrato intermitente: <b>${s.accepts_intermittent?'Sim':'Não'}</b></small>
     ${s.notes?`<div class="notice"><b>Observação:</b> ${esc(s.notes)}</div>`:''}
-   </div><span class="pill">${statusLabel}</span></div>
+   </div></div><span class="pill">${statusLabel}</span></div>
    <div class="actions">${s.status!=='approved'?'<button onclick="setStaffStatus(\''+s.id+'\',\'approved\')">Aprovar cadastro</button>':''}${s.status!=='rejected'?'<button class="danger" onclick="setStaffStatus(\''+s.id+'\',\'rejected\')">Reprovar cadastro</button>':''}<button class="danger" onclick="excludeStaff(\''+s.id+'\')">Excluir cadastro</button></div>
   </div>`;
  }).join('')||'<p class="muted">Nenhum cadastro encontrado.</p>';
