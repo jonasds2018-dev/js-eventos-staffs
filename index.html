@@ -223,7 +223,7 @@ td{background:#121a32;color:#e9edff}
  .hero-ring{width:220px}
 }
 
-</style>
+\n/* Eventos anunciados antes da abertura das vagas */\n.coming-soon-event{border-color:#8f79ff88;background:linear-gradient(135deg,#211d3b,#121725 72%);box-shadow:0 12px 34px #7055ff18}\n.soon-pill{background:linear-gradient(100deg,#654de0,#9a72ff);color:#fff;border:1px solid #c2adff66}\n</style>
 </head>
 <body>
 <header class="site-header"><div class="brand-lockup"><div class="brand-emblem"><span>J</span><b>S</b><i>★</i></div><div><h1>JS <span>EVENTOS & STAFFS</span></h1><p>SUA EQUIPE, NOSSO COMPROMISSO</p></div></div><div id="headerActions" class="hidden"><button class="secondary" onclick="logout()">Sair</button></div></header>
@@ -253,7 +253,7 @@ td{background:#121a32;color:#e9edff}
  <div class="statgrid"><div class="stat">Colaboradores<b id="statStaff">0</b></div><div class="stat">Pendentes de aprovação<b id="statPending">0</b></div><div class="stat">Eventos cadastrados<b id="statEvents">0</b></div><div class="stat">Pagamentos pendentes<b id="statDue">R$ 0,00</b></div></div>
  <div class="tabs"><button class="active" data-tab="staffTab" onclick="tab('staffTab',this)">Colaboradores</button><button data-tab="eventsTab" onclick="tab('eventsTab',this)">Eventos</button><button data-tab="financeTab" onclick="tab('financeTab',this)">Financeiro</button><button data-tab="rolesTab" onclick="tab('rolesTab',this)">Funções</button><button data-tab="applicationsTab" onclick="tab('applicationsTab',this)">Inscrições por evento</button></div>
  <section id="staffTab" class="card"><div class="itemhead"><h2>Colaboradores</h2><input id="staffSearch" placeholder="Buscar nome ou CPF" oninput="renderStaff()" style="max-width:260px"></div><div id="staffList"></div></section>
- <section id="eventsTab" class="card hidden"><h2>Novo evento</h2><div class="grid"><div><label>Nome do evento *</label><input id="evName"></div><div><label>Data *</label><input id="evDate" type="date"></div><div><label>Chegada da equipe</label><input id="evArrival" type="time"></div><div><label>Início</label><input id="evStart" type="time"></div><div><label>Encerramento</label><input id="evEnd" type="time"></div><div><label>Prazo de pagamento</label><input id="evDeadline" type="date"></div><div><label>Função da vaga *</label><select id="evRole"><option value="">Selecione</option></select></div><div><label>Quantidade de vagas *</label><input id="evVacancies" type="number" min="1" value="1"></div><div><label>Valor por pessoa (R$) *</label><input id="evAmount" type="number" min="0" step="0.01" value="0" placeholder="Ex.: 160,00"></div><div><label>Contrato intermitente neste evento?</label><select id="evIntermittent"><option value="false">Não exige contrato intermitente</option><option value="true">Exige contrato intermitente</option></select></div><div><label>Local do evento</label><input id="evVenue" placeholder="Ex.: Estádio Couto Pereira"></div><div><label>Endereço completo</label><input id="evAddress" placeholder="Rua, número, bairro, cidade"></div><div><label>Entrada da equipe</label><input id="evEntry" placeholder="Ex.: Portão D, pela Rua..."></div></div><label>Orientações de acesso / ponto de encontro</label><textarea id="evAccess" placeholder="Ex.: Fazer credenciamento na entrada de funcionários e encontrar a coordenação na arquibancada."></textarea><label>Observações</label><textarea id="evNotes"></textarea><div class="actions"><button id="createEventBtn" type="button">Cadastrar evento</button><button id="cancelEventEditBtn" class="secondary hidden" type="button" onclick="resetEventForm()">Cancelar edição</button></div><div id="eventMsg" class="notice" role="status" aria-live="polite"></div><hr style="border-color:var(--line);margin:20px 0"><h2>Eventos cadastrados</h2><div id="eventList"></div></section>
+ <section id="eventsTab" class="card hidden"><h2>Novo evento</h2><div class="grid"><div><label>Nome do evento *</label><input id="evName"></div><div><label>Data (obrigatória para abrir as vagas)</label><input id="evDate" type="date"></div><div><label>Chegada da equipe</label><input id="evArrival" type="time"></div><div><label>Início</label><input id="evStart" type="time"></div><div><label>Encerramento</label><input id="evEnd" type="time"></div><div><label>Prazo de pagamento</label><input id="evDeadline" type="date"></div><div><label>Função (opcional enquanto estiver em breve)</label><select id="evRole"><option value="">Definir depois</option></select></div><div><label>Quantidade de vagas</label><input id="evVacancies" type="number" min="0" value="0"></div><div><label>Valor por pessoa (R$) *</label><input id="evAmount" type="number" min="0" step="0.01" value="0" placeholder="Ex.: 160,00"></div><div><label>Status de divulgação</label><select id="evStatus"><option value="coming_soon">Em breve — vagas ainda não abertas</option><option value="open">Vagas abertas</option></select></div><div><label>Contrato intermitente neste evento?</label><select id="evIntermittent"><option value="false">Não exige contrato intermitente</option><option value="true">Exige contrato intermitente</option></select></div><div><label>Local do evento</label><input id="evVenue" placeholder="Ex.: Estádio Couto Pereira"></div><div><label>Endereço completo</label><input id="evAddress" placeholder="Rua, número, bairro, cidade"></div><div><label>Entrada da equipe</label><input id="evEntry" placeholder="Ex.: Portão D, pela Rua..."></div></div><label>Orientações de acesso / ponto de encontro</label><textarea id="evAccess" placeholder="Ex.: Fazer credenciamento na entrada de funcionários e encontrar a coordenação na arquibancada."></textarea><label>Observações</label><textarea id="evNotes"></textarea><div class="actions"><button id="createEventBtn" type="button">Cadastrar evento</button><button id="cancelEventEditBtn" class="secondary hidden" type="button" onclick="resetEventForm()">Cancelar edição</button></div><div id="eventMsg" class="notice" role="status" aria-live="polite"></div><hr style="border-color:var(--line);margin:20px 0"><h2>Eventos cadastrados</h2><div id="eventList"></div></section>
  <section id="applicationsTab" class="card hidden"><h2>Inscrições por evento</h2><p class="muted">Veja quantas pessoas fizeram o cadastro inicial para cada evento, mesmo que ainda estejam aguardando sua aprovação.</p><div id="eventRegistrationCounts" class="grid"></div><hr style="border-color:var(--line);margin:20px 0"><h2>Lista de pessoas inscritas</h2><div id="registrationSummary" class="statgrid"></div><label>Filtrar pessoas por evento</label><select id="registrationEventFilter" onchange="renderEventRegistrations()"><option value="">Todos os eventos</option></select><div id="eventRegistrationList"></div></section>
  <section id="financeTab" class="card hidden"><h2>Convocações e pagamentos</h2><label>Selecione o evento</label><select id="financeEvent" onchange="loadFinance()"></select><div class="notice">Selecione um colaborador aprovado e clique em <b>Convocar + WhatsApp</b>. A convocação será salva no evento e o WhatsApp abrirá com a mensagem pronta para você enviar. Para chamar mais pessoas, repita o processo.</div><div class="grid"><div><label>Colaborador aprovado</label><select id="convStaff"></select></div><div><label>Valor combinado (R$)</label><input id="convAmount" type="number" min="0" step="0.01" placeholder="Ex.: 160,00"></div><div class="actions" style="align-items:end"><button onclick="createConvocation()">Convocar + WhatsApp</button></div></div><div class="actions"><button class="secondary" onclick="exportExcel()">Baixar Excel do evento</button></div><div id="financeSummary" class="notice">Selecione um evento para consultar.</div><div id="financeList"></div></section>
  <section id="rolesTab" class="card hidden"><h2>Funções disponíveis</h2><div class="grid"><div><label>Nova função</label><input id="newRole" placeholder="Ex.: Auxiliar de bar"></div><div class="actions" style="align-items:end"><button onclick="createRole()">Adicionar função</button></div></div><div id="roleList"></div></section>
@@ -302,12 +302,13 @@ async function loadEvents(){
  eventRoles=er.data||[];
  document.getElementById('statEvents').textContent=events.length;
  await Promise.all([loadApplications(),loadEventRegistrations()]);
- const opts='<option value="">Selecione</option>'+events.map(e=>'<option value="'+e.id+'">'+esc(e.name)+' · '+e.event_date+'</option>').join('');
+ const opts='<option value="">Selecione</option>'+events.map(e=>'<option value="'+e.id+'">'+esc(e.name)+' · '+(e.event_date||'Data a definir')+'</option>').join('');
  document.getElementById('financeEvent').innerHTML=opts;
  document.getElementById('eventList').innerHTML=events.map(e=>{
   const slots=eventRoles.filter(r=>r.event_id===e.id);
   const slotInfo=slots.map(r=>'<div class="muted">Vaga: '+esc(r.staff_roles?.name||'Função')+' · '+Number(r.vacancies||0)+' vaga(s) · '+(Number(r.default_amount)>0?brl(r.default_amount):'Valor a combinar')+' por pessoa</div>').join('');
-  return '<div class="item"><b>'+esc(e.name)+'</b><div class="muted">'+e.event_date+' · Chegada '+(e.staff_arrival||'não informada')+'</div>'+slotInfo+'<div class="muted">Contrato intermitente: '+(e.requires_intermittent?'Exigido':'Não exigido')+'</div><div class="muted">Situação das vagas: '+(e.vacancies_sold_out?'Esgotadas':'Abertas')+'</div>'+(e.venue_name?'<div>Local: '+esc(e.venue_name)+'</div>':'')+(e.venue_address?'<div>Endereço: '+esc(e.venue_address)+'</div>':'')+(e.staff_entry?'<div>Entrada da equipe: '+esc(e.staff_entry)+'</div>':'')+(e.access_instructions?'<div>Orientações: '+esc(e.access_instructions)+'</div>':'')+'<div class="actions"><button class="secondary" onclick="editEvent(\''+e.id+'\')">Editar evento</button><button class="'+(e.vacancies_sold_out?'secondary':'warn')+'" onclick="toggleSoldOut(\''+e.id+'\','+(!e.vacancies_sold_out)+')">'+(e.vacancies_sold_out?'Reabrir vagas':'Marcar vagas esgotadas')+'</button><button onclick="tabById(\'financeTab\')">Financeiro</button></div></div>';
+  const eventStatus=e.status==='coming_soon'?'Em breve — vagas ainda não abertas':e.status==='open'?'Vagas abertas':'Rascunho';
+  return '<div class="item"><b>'+esc(e.name)+'</b><div class="muted">'+(e.event_date||'Data a definir')+' · Chegada '+(e.staff_arrival||'não informada')+'</div><span class="pill '+(e.status==='coming_soon'?'soon-pill':'')+'">'+eventStatus+'</span>'+slotInfo+'<div class="muted">Contrato intermitente: '+(e.requires_intermittent?'Exigido':'Não exigido')+'</div><div class="muted">Situação das vagas: '+(e.status==='coming_soon'?'Ainda não abertas':e.vacancies_sold_out?'Esgotadas':'Abertas')+'</div>'+(e.venue_name?'<div>Local: '+esc(e.venue_name)+'</div>':'')+(e.venue_address?'<div>Endereço: '+esc(e.venue_address)+'</div>':'')+(e.staff_entry?'<div>Entrada da equipe: '+esc(e.staff_entry)+'</div>':'')+(e.access_instructions?'<div>Orientações: '+esc(e.access_instructions)+'</div>':'')+'<div class="actions"><button class="secondary" onclick="editEvent(\''+e.id+'\')">Editar evento</button><button class="'+(e.vacancies_sold_out?'secondary':'warn')+'" onclick="toggleSoldOut(\''+e.id+'\','+(!e.vacancies_sold_out)+')">'+(e.vacancies_sold_out?'Reabrir vagas':'Marcar vagas esgotadas')+'</button><button onclick="tabById(\'financeTab\')">Financeiro</button></div></div>';
  }).join('')||'<p class="muted">Nenhum evento cadastrado.</p>';
 }
 async function toggleSoldOut(id,soldOut){const {error}=await db.from('events').update({vacancies_sold_out:soldOut}).eq('id',id);if(error){alert('Não foi possível atualizar as vagas: '+error.message);return;}await loadEvents();await loadPublicVacancies();}
@@ -317,7 +318,7 @@ async function loadPublicVacancies(){
  const {data,error}=await db.rpc('list_open_event_vacancies');
  if(error){hosts.forEach(host=>host.innerHTML='<p class="error">Não foi possível carregar as vagas. Tente novamente mais tarde.</p>');return;}
  if(!data?.length){hosts.forEach(host=>host.innerHTML='<p class="muted">No momento não temos vagas abertas. Volte em breve!</p>');return;}
- const markup=data.map(v=>{const date=new Date(v.event_date+'T12:00:00').toLocaleDateString('pt-BR');const soldOut=v.vacancies_sold_out===true||Number(v.available_vacancies)<=0;return '<div class="item"><span class="pill">'+(soldOut?'Vagas esgotadas':'Vagas abertas')+'</span><h2 style="margin:10px 0 6px">'+esc(v.event_name)+'</h2><div class="muted">📅 '+date+' · 🕒 Chegada: '+esc(v.staff_arrival||'a confirmar')+'</div><div class="muted">Função: <b>'+esc(v.role_name)+'</b> · '+(soldOut?'Vagas esgotadas':v.available_vacancies+' vaga(s) disponível(is)')+'</div><div class="muted">Valor por pessoa: <b>'+(Number(v.default_amount)>0?brl(v.default_amount):'A combinar')+'</b></div>'+(v.payment_deadline?'<div class="muted">💳 Pagamento: <b>em até '+Math.max(0,Math.round((new Date(v.payment_deadline+'T00:00:00Z')-new Date(v.event_date+'T00:00:00Z'))/86400000))+' dias após o evento</b> (até '+new Date(v.payment_deadline+'T12:00:00').toLocaleDateString('pt-BR')+')</div>':'<div class="muted">💳 Prazo de pagamento: A combinar</div>')+'<div class="muted">Contrato intermitente: '+(v.requires_intermittent?'Exigido':'Não exigido')+'</div>'+(v.venue_name?'<div class="muted">📍 '+esc(v.venue_name)+'</div>':'')+(soldOut?'<p class="error"><b>Vagas já esgotadas. Não estamos recebendo novas candidaturas para este evento.</b></p>':'<div class="actions"><button onclick="openApplication(\''+v.event_role_id+'\',\''+esc(v.event_name).replace(/'/g,'&#39;')+'\',\''+esc(v.role_name).replace(/'/g,'&#39;')+'\',\''+date+'\','+!!v.requires_intermittent+')">Quero me candidatar</button></div>')+'</div>';}).join('');hosts.forEach(host=>host.innerHTML=markup);
+ const markup=data.map(v=>{const comingSoon=v.event_status==='coming_soon';const date=v.event_date?new Date(v.event_date+'T12:00:00').toLocaleDateString('pt-BR'):'Data a definir';const soldOut=!comingSoon&&(v.vacancies_sold_out===true||Number(v.available_vacancies)<=0);return '<div class="item '+(comingSoon?'coming-soon-event':'')+'"><span class="pill '+(comingSoon?'soon-pill':'')+'">'+(comingSoon?'Em breve — vagas ainda não abertas':soldOut?'Vagas esgotadas':'Vagas abertas')+'</span><h2 style="margin:10px 0 6px">'+esc(v.event_name)+'</h2><div class="muted">📅 '+date+(comingSoon?'':' · 🕒 Chegada: '+esc(v.staff_arrival||'a confirmar'))+'</div>'+(comingSoon?'<p class="muted">As vagas para este evento serão abertas em breve. Acompanhe o site para não perder a divulgação!</p>': '<div class="muted">Função: <b>'+esc(v.role_name||'')+'</b> · '+(soldOut?'Vagas esgotadas':v.available_vacancies+' vaga(s) disponível(is)')+'</div><div class="muted">Valor por pessoa: <b>'+(Number(v.default_amount)>0?brl(v.default_amount):'A combinar')+'</b></div>'+(v.payment_deadline?'<div class="muted">💳 Pagamento: <b>em até '+Math.max(0,Math.round((new Date(v.payment_deadline+'T00:00:00Z')-new Date(v.event_date+'T00:00:00Z'))/86400000))+' dias após o evento</b> (até '+new Date(v.payment_deadline+'T12:00:00').toLocaleDateString('pt-BR')+')</div>':'<div class="muted">💳 Prazo de pagamento: A combinar</div>')+'<div class="muted">Contrato intermitente: '+(v.requires_intermittent?'Exigido':'Não exigido')+'</div>')+(v.venue_name?'<div class="muted">📍 '+esc(v.venue_name)+'</div>':'')+(comingSoon?'':' '+(soldOut?'<p class="error"><b>Vagas já esgotadas. Não estamos recebendo novas candidaturas para este evento.</b></p>':'<div class="actions"><button onclick="openApplication(\''+v.event_role_id+'\',\''+esc(v.event_name).replace(/'/g,'&#39;')+'\',\''+esc(v.role_name||'').replace(/'/g,'&#39;')+'\',\''+date+'\','+!!v.requires_intermittent+')">Quero me candidatar</button></div>'))+'</div>';}).join('');hosts.forEach(host=>host.innerHTML=markup);
 }
 function openApplication(id,eventName,roleName,date,requiresIntermittent){selectedVacancy=id;selectedRoleName=roleName;selectedRequiresIntermittent=requiresIntermittent===true;document.getElementById('applyVacancyInfo').textContent=eventName+' · '+date+' · Função: '+roleName;document.getElementById('applyCpf').value='';msg('applyMsg','');show('apply');}
 async function submitApplication(){const cpf=document.getElementById('applyCpf').value.replace(/\D/g,'');if(cpf.length!==11){msg('applyMsg','Informe um CPF com 11 números.','error');return;}const {data,error}=await db.rpc('apply_to_event_by_cpf',{p_cpf:cpf,p_event_role_id:selectedVacancy});if(error){msg('applyMsg','Não foi possível enviar a candidatura: '+error.message,'error');return;}msg('applyMsg',data?.ok?'Atenção! Sua candidatura foi enviada com sucesso. Agora, aguarde a confirmação da sua participação pela equipe da JS Eventos & Staffs, que entrará em contato com você pelo WhatsApp. O envio da candidatura não significa convocação confirmada.':(data?.message||'Não foi possível concluir a candidatura.'),data?.ok?'success':'error');if(data?.ok){document.getElementById('applyCpf').value='';await loadPublicVacancies();}}
@@ -390,7 +391,7 @@ async function setApplicationStatus(id,status){const {error}=await db.from('even
 function tabById(id){const b=document.querySelector('[data-tab="'+id+'"]');tab(id,b);}
 function resetEventForm(){
  editEventId=null;
- ['evName','evDate','evRole','evIntermittent','evVenue','evAddress','evEntry','evAccess','evArrival','evStart','evEnd','evDeadline','evVacancies','evAmount','evNotes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==='evVacancies'?'1':id==='evAmount'?'0':'';});
+ ['evName','evDate','evRole','evIntermittent','evStatus','evVenue','evAddress','evEntry','evAccess','evArrival','evStart','evEnd','evDeadline','evVacancies','evAmount','evNotes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==='evVacancies'?'0':id==='evAmount'?'0':id==='evStatus'?'coming_soon':'';});
  document.getElementById('createEventBtn').textContent='Cadastrar evento';
  document.getElementById('cancelEventEditBtn').classList.add('hidden');
  document.getElementById('eventMsg').textContent='';
@@ -398,7 +399,7 @@ function resetEventForm(){
 function editEvent(id){
  const e=events.find(x=>x.id===id);
  const slot=eventRoles.find(x=>x.event_id===id);
- if(!e||!slot){alert('Não encontrei os dados completos deste evento.');return;}
+ if(!e){alert('Não encontrei os dados deste evento.');return;}
  editEventId=id;
  document.getElementById('evName').value=e.name||'';
  document.getElementById('evDate').value=e.event_date||'';
@@ -406,9 +407,10 @@ function editEvent(id){
  document.getElementById('evStart').value=e.event_start||'';
  document.getElementById('evEnd').value=e.event_end||'';
  document.getElementById('evDeadline').value=e.payment_deadline||'';
- document.getElementById('evRole').value=slot.role_id||'';
- document.getElementById('evVacancies').value=slot.vacancies||1;
- document.getElementById('evAmount').value=Number(slot.default_amount||0);
+ document.getElementById('evRole').value=slot?.role_id||'';
+ document.getElementById('evStatus').value=e.status==='coming_soon'?'coming_soon':'open';
+ document.getElementById('evVacancies').value=slot?.vacancies??0;
+ document.getElementById('evAmount').value=Number(slot?.default_amount||0);
  document.getElementById('evIntermittent').value=e.requires_intermittent?'true':'false';
  document.getElementById('evVenue').value=e.venue_name||'';
  document.getElementById('evAddress').value=e.venue_address||'';
@@ -425,41 +427,44 @@ async function createEvent(){
  const say=(t,kind='notice')=>{status.className=kind;status.textContent=t;};
  const val=id=>document.getElementById(id).value.trim();
  const wasEditing=!!editEventId;
- const name=val('evName'),event_date=val('evDate');
- if(!name||!event_date){say('Informe o nome e a data do evento.','error');return;}
+ const name=val('evName'),event_date=val('evDate')||null,event_status=val('evStatus');
+ if(!name){say('Informe o nome do evento.','error');return;}
+ if(event_status==='open'&&!event_date){say('Informe a data para abrir as vagas.','error');return;}
  b.disabled=true;say(wasEditing?'Salvando alterações do evento...':'Salvando evento no banco de dados...');
  try{
   const {data:userData,error:userError}=await db.auth.getUser();
   if(userError)throw userError;
   if(!userData.user)throw new Error('Sua sessão expirou. Saia e entre novamente como administrador.');
   const role_id=val('evRole'),vacancies=Number(val('evVacancies')||0),default_amount=Number(val('evAmount')||0);
-  if(!role_id||vacancies<1||default_amount<0){say('Selecione a função, informe a quantidade de vagas e confira o valor por pessoa.','error');return;}
+  if(event_status==='open'&&(!role_id||vacancies<1)){say('Para abrir as vagas, selecione a função, informe a data e a quantidade de vagas.','error');return;}
+  if(role_id&&vacancies<0){say('Confira a quantidade de vagas.','error');return;}
+  if(default_amount<0){say('Confira o valor por pessoa.','error');return;}
   const requires_intermittent=val('evIntermittent')==='true';
-  const row={name,event_date,requires_intermittent,venue_name:val('evVenue')||null,venue_address:val('evAddress')||null,staff_entry:val('evEntry')||null,access_instructions:val('evAccess')||null,staff_arrival:val('evArrival')||null,event_start:val('evStart')||null,event_end:val('evEnd')||null,payment_deadline:val('evDeadline')||null,vacancies,notes:val('evNotes')||null};
+  const row={name,event_date,status:event_status,requires_intermittent,venue_name:val('evVenue')||null,venue_address:val('evAddress')||null,staff_entry:val('evEntry')||null,access_instructions:val('evAccess')||null,staff_arrival:val('evArrival')||null,event_start:val('evStart')||null,event_end:val('evEnd')||null,payment_deadline:val('evDeadline')||null,vacancies,notes:val('evNotes')||null};
   if(wasEditing){
    const {error}=await db.from('events').update(row).eq('id',editEventId);
    if(error)throw error;
    const slot=eventRoles.find(x=>x.event_id===editEventId);
-   if(slot){
+   if(slot&&role_id){
     const {error:slotError}=await db.from('event_roles').update({role_id,vacancies,default_amount}).eq('id',slot.id);
     if(slotError)throw slotError;
-   }else{
+   }else if(!slot&&role_id){
     const {error:slotError}=await db.from('event_roles').insert({event_id:editEventId,role_id,vacancies,default_amount});
     if(slotError)throw slotError;
    }
   }else{
-   const {data,error}=await db.from('events').insert({...row,status:'draft',vacancies_sold_out:false,created_by:userData.user.id}).select('id,name,event_date').single();
+   const {data,error}=await db.from('events').insert({...row,vacancies_sold_out:false,created_by:userData.user.id}).select('id,name,event_date').single();
    if(error)throw error;
    if(!data?.id)throw new Error('O banco não retornou a confirmação do evento.');
-   const {error:slotError}=await db.from('event_roles').insert({event_id:data.id,role_id,vacancies,default_amount});
-   if(slotError)throw slotError;
-   const {error:publishError}=await db.from('events').update({status:'open'}).eq('id',data.id);
-   if(publishError)throw publishError;
+   if(role_id){
+    const {error:slotError}=await db.from('event_roles').insert({event_id:data.id,role_id,vacancies,default_amount});
+    if(slotError)throw slotError;
+   }
   }
   resetEventForm();
   await loadEvents();
   await loadPublicVacancies();
-  say('Evento "'+name+'" '+(wasEditing?'atualizado':'cadastrado')+' com sucesso!','success');
+  say('Evento "'+name+'" '+(wasEditing?'atualizado':'cadastrado')+' com sucesso! '+(event_status==='coming_soon'?'Ele já aparece no site como “Em breve”.':'As vagas estão abertas.'),'success');
  }catch(err){
   console.error('Erro ao salvar evento:',err);
   say('ERRO AO SALVAR: '+(err.message||JSON.stringify(err)),'error');
