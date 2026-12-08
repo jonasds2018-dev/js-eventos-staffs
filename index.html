@@ -440,7 +440,7 @@ function openApplicationApprovalWhatsApp(id){
  if(!application){alert('Não encontrei essa inscrição. Atualize a lista e tente novamente.');return;}
  if(application.status!=='accepted'){alert('Aprove a candidatura antes de enviar o aviso.');return;}
  const person=application.staff||{},event=application.event_roles?.events||{},role=application.event_roles?.staff_roles?.name||'';
- let phone=String(person.phone||'').replace(/\\D/g,'');
+ let phone=String(person.phone||'').replace(/\D/g,'');
  if(phone.startsWith('55')&&(phone.length===12||phone.length===13))phone=phone.slice(2);
  if(phone.length===10||phone.length===11)phone='55'+phone;
  if(phone.length<12){alert('Este colaborador não tem um WhatsApp válido cadastrado. Confira o telefone.');return;}
@@ -455,7 +455,7 @@ function openApplicationApprovalWhatsApp(id){
   '',
   'Seja bem-vindo(a) à equipe!',
   'JS Eventos & Staffs'
- ].filter(Boolean).join('\\n');
+ ].filter(Boolean).join('\n');
  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank');
 }
 
