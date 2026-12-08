@@ -426,7 +426,7 @@ async function renderApplications(){
   if(p.photo_path){const signed=await db.storage.from('staff-private').createSignedUrl(p.photo_path,3600);if(!signed.error&&signed.data?.signedUrl)photo='<img src="'+esc(signed.data.signedUrl)+'" alt="Foto de '+esc(p.full_name||'candidato')+'" style="width:88px;height:88px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">' }
   const date=a.created_at?new Date(a.created_at).toLocaleString('pt-BR'):'';
   const intermittent=p.accepts_intermittent?'Sim':'Não';
-  return '<div class="item"><div class="itemhead"><div style="display:flex;gap:14px;align-items:flex-start">'+photo+'<div><b>'+esc(p.full_name||'Colaborador')+'</b><div class="muted">'+esc(ev.name||'Evento')+' · '+esc(a.event_roles?.staff_roles?.name||'Função')+' · '+(ev.event_date||'')+'</div><div class="muted">Inscrição: '+date+'</div></div></div><span class="pill">'+esc(a.status||'pending')+'</span></div><div class="grid" style="margin-top:12px"><div><small>RG</small><div>'+esc(p.rg||'Não informado')+'</div></div><div><small>CPF</small><div>'+esc(p.cpf||'')+'</div></div><div><small>WhatsApp</small><div>'+esc(p.phone||'')+'</div></div><div><small>Chave Pix</small><div>'+esc(p.pix_key||'')+'</div></div><div><small>Contrato intermitente</small><div>'+intermittent+'</div></div><div><small>CTPS</small><div>'+esc(p.ctps||'Não informado')+'</div></div><div><small>PIS</small><div>'+esc(p.pis||'Não informado')+'</div></div><div><small>Consentimento LGPD</small><div>'+(p.lgpd_consent?'Aceito':'Não registrado')+'</div></div></div><div class="actions"><button onclick="setApplicationStatus(\''+a.id+'\',\'accepted\')">Aprovar candidatura</button><button class="danger" onclick="setApplicationStatus(\''+a.id+'\',\'rejected\')">Reprovar</button></div></div>';
+  return '<div class="item"><div class="itemhead"><div style="display:flex;gap:14px;align-items:flex-start">'+photo+'<div><b>'+esc(p.full_name||'Colaborador')+'</b><div class="muted">'+esc(ev.name||'Evento')+' · '+esc(a.event_roles?.staff_roles?.name||'Função')+' · '+(ev.event_date||'')+'</div><div class="muted">Inscrição: '+date+'</div></div></div><span class="pill">'+esc(a.status||'pending')+'</span></div><div class="grid" style="margin-top:12px"><div><small>RG</small><div>'+esc(p.rg||'Não informado')+'</div></div><div><small>CPF</small><div>'+esc(p.cpf||'')+'</div></div><div><small>WhatsApp</small><div>'+esc(p.phone||'')+'</div></div><div><small>Chave Pix</small><div>'+esc(p.pix_key||'')+'</div></div><div><small>Contrato intermitente</small><div>'+intermittent+'</div></div><div><small>CTPS</small><div>'+esc(p.ctps||'Não informado')+'</div></div><div><small>PIS</small><div>'+esc(p.pis||'Não informado')+'</div></div><div><small>Consentimento LGPD</small><div>'+(p.lgpd_consent?'Aceito':'Não registrado')+'</div></div></div><div class="actions">'+(a.status==='accepted'?'<button type="button" onclick="openApplicationApprovalWhatsApp(\\''+a.id+'\\')">💬 WhatsApp – Avisar aprovação</button>':'<button onclick="setApplicationStatus(\\''+a.id+'\\',\\'accepted\\')">Aprovar candidatura</button>')+(a.status!=='rejected'?'<button class="danger" onclick="setApplicationStatus(\\''+a.id+'\\',\\'rejected\\')">Reprovar</button>':'')+'</div></div>';
  }));
  host.innerHTML=cards.join('');
 }
@@ -435,6 +435,30 @@ function selectApplicationEvent(id){
  if(filter){filter.value=id;renderApplications();}
 }
 async function setApplicationStatus(id,status){const {error}=await db.from('event_applications').update({status}).eq('id',id);if(error){alert(error.message);return;}await loadApplications();await loadPublicVacancies();}
+function openApplicationApprovalWhatsApp(id){
+ const application=applications.find(a=>a.id===id);
+ if(!application){alert('Não encontrei essa inscrição. Atualize a lista e tente novamente.');return;}
+ if(application.status!=='accepted'){alert('Aprove a candidatura antes de enviar o aviso.');return;}
+ const person=application.staff||{},event=application.event_roles?.events||{},role=application.event_roles?.staff_roles?.name||'';
+ let phone=String(person.phone||'').replace(/\\D/g,'');
+ if(phone.startsWith('55')&&(phone.length===12||phone.length===13))phone=phone.slice(2);
+ if(phone.length===10||phone.length===11)phone='55'+phone;
+ if(phone.length<12){alert('Este colaborador não tem um WhatsApp válido cadastrado. Confira o telefone.');return;}
+ const date=event.event_date?new Date(event.event_date+'T12:00:00').toLocaleDateString('pt-BR'):'';
+ const message=[
+  'Olá, '+(person.full_name||'')+'! Temos uma ótima notícia! 🎉',
+  '',
+  'Sua candidatura foi aprovada para '+(role?'a função de '+role+' ':'no ')+'evento '+(event.name||'da JS Eventos & Staffs')+'.',
+  date?'📅 Data: '+date:'',
+  '',
+  'Em breve enviaremos as informações da convocação e os demais detalhes.',
+  '',
+  'Seja bem-vindo(a) à equipe!',
+  'JS Eventos & Staffs'
+ ].filter(Boolean).join('\\n');
+ window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank');
+}
+
 
 function tabById(id){const b=document.querySelector('[data-tab="'+id+'"]');tab(id,b);}
 function resetEventForm(){
