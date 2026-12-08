@@ -65,7 +65,7 @@ button{background:linear-gradient(135deg,#f1ca70,#c8922e);color:#1c1609;border-r
 <script>
 // Cliente Supabase inicializado no head antes dos controles da página.
 let roles=[],staff=[],events=[],financeRows=[];
-let selectedVacancy=null;function show(id){['home','vacancies','apply','registration','login','dashboard'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));}
+let selectedVacancy=null,selectedRoleName='';function show(id){['home','vacancies','apply','registration','login','dashboard'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));}
 function msg(id,t,cls=''){const e=document.getElementById(id);e.className=cls;e.textContent=t;}
 function brl(n){return Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
 function tab(id,b){document.querySelectorAll('#dashboard>section').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(id==='financeTab')loadFinance();}
@@ -101,9 +101,9 @@ async function loadPublicVacancies(){
  if(!data?.length){hosts.forEach(host=>host.innerHTML='<p class="muted">No momento não temos vagas abertas. Volte em breve!</p>');return;}
  const markup=data.map(v=>{const date=new Date(v.event_date+'T12:00:00').toLocaleDateString('pt-BR');return '<div class="item"><span class="pill">Vagas abertas</span><h2 style="margin:10px 0 6px">'+esc(v.event_name)+'</h2><div class="muted">📅 '+date+' · 🕒 Chegada: '+esc(v.staff_arrival||'a confirmar')+'</div><div class="muted">Função: <b>'+esc(v.role_name)+'</b> · '+v.available_vacancies+' vaga(s) disponível(is)</div>'+(v.venue_name?'<div class="muted">📍 '+esc(v.venue_name)+'</div>':'')+'<div class="actions"><button onclick="openApplication(\''+v.event_role_id+'\',\''+esc(v.event_name).replace(/'/g,'&#39;')+'\',\''+esc(v.role_name).replace(/'/g,'&#39;')+'\',\''+date+'\')">Quero me candidatar</button></div></div>';}).join('');hosts.forEach(host=>host.innerHTML=markup);
 }
-function openApplication(id,eventName,roleName,date){selectedVacancy=id;document.getElementById('applyVacancyInfo').textContent=eventName+' · '+date+' · Função: '+roleName;document.getElementById('applyCpf').value='';msg('applyMsg','');show('apply');}
+function openApplication(id,eventName,roleName,date){selectedVacancy=id;selectedRoleName=roleName;document.getElementById('applyVacancyInfo').textContent=eventName+' · '+date+' · Função: '+roleName;document.getElementById('applyCpf').value='';msg('applyMsg','');show('apply');}
 async function submitApplication(){const cpf=document.getElementById('applyCpf').value.replace(/\D/g,'');if(cpf.length!==11){msg('applyMsg','Informe um CPF com 11 números.','error');return;}const {data,error}=await db.rpc('apply_to_event_by_cpf',{p_cpf:cpf,p_event_role_id:selectedVacancy});if(error){msg('applyMsg','Não foi possível enviar a candidatura: '+error.message,'error');return;}msg('applyMsg',data?.message||'Não foi possível concluir a candidatura.',data?.ok?'success':'error');if(data?.ok){document.getElementById('applyCpf').value='';await loadPublicVacancies();}}
-function startRegistrationForVacancy(){document.getElementById('registrationEventRole').value=selectedVacancy||'';show('registration');}
+function startRegistrationForVacancy(){document.getElementById('registrationEventRole').value=selectedVacancy||'';const role=roles.find(r=>r.name===selectedRoleName);if(role)document.getElementById('publicRole').value=role.id;show('registration');}
 
 
 async function loadApplications(){
