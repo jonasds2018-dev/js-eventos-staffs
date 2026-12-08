@@ -215,6 +215,9 @@ async function createRole(){const name=document.getElementById('newRole').value.
 function paymentList(r){return Array.isArray(r?.payments)?r.payments:(r?.payments?[r.payments]:[]);}
 async function loadFinance(){
  const id=document.getElementById('financeEvent').value;
+ const defaultSlot=eventRoles.find(r=>r.event_id===id);
+ const amountField=document.getElementById('convAmount');
+ if(defaultSlot&&amountField&&!amountField.value)amountField.value=Number(defaultSlot.default_amount||0);
  document.getElementById('convStaff').innerHTML='<option value="">Selecione colaborador aprovado</option>'+staff.filter(s=>s.status==='approved').map(s=>'<option value="'+s.id+'">'+esc(s.full_name)+' · '+esc(s.staff_roles?.name||'')+'</option>').join('');
  if(!id){financeRows=[];document.getElementById('financeList').innerHTML='';document.getElementById('financeSummary').textContent='Selecione um evento para consultar.';return;}
  const {data,error}=await db.from('convocations').select('id,status,individual_amount,whatsapp_message,staff:staff!convocations_staff_id_fkey(full_name,phone,pix_key,staff_roles:staff_roles!staff_role_id_fkey(name)),payments:payments!payments_convocation_id_fkey(amount_paid,status,paid_at)').eq('event_id',id);
