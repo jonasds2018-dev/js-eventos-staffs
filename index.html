@@ -97,7 +97,7 @@ function renderStaff(){
   </div>`;
  }).join('')||'<p class="muted">Nenhum cadastro encontrado.</p>';
 }
-async function setStaffStatus(id,status){const {error}=await db.from('staff').update({status}).eq('id',id);if(error){alert(error.message);return;}await loadStaff();}
+async function setStaffStatus(id,status){const {error}=await db.from('staff').update({status}).eq('id',id);if(error){alert(error.message);return;}await Promise.all([loadStaff(),loadEventRegistrations()]);}
 async function loadEvents(){
  const {data,error}=await db.from('events').select('*').order('event_date',{ascending:false});
  if(error)throw error;
