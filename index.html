@@ -503,7 +503,9 @@ async function createEvent(){
 async function createRole(){const name=document.getElementById('newRole').value.trim();if(!name)return;const {error}=await db.from('staff_roles').insert({name});if(error){alert(error.message);return;}document.getElementById('newRole').value='';await loadRoles();}
 function paymentList(r){return Array.isArray(r?.payments)?r.payments:(r?.payments?[r.payments]:[]);}
 async function loadFinance(){
- const id=document.getElementById('financeEvent').value;
+ const eventSelect=document.getElementById('financeEvent');
+ if(!eventSelect.value&&events.length)eventSelect.value=events[0].id;
+ const id=eventSelect.value;
  document.getElementById('convStaff').innerHTML='<option value="">Selecione colaborador aprovado</option>'+staff.filter(s=>s.status==='approved'&&!s.excluded_at).map(s=>'<option value="'+s.id+'">'+esc(s.full_name)+' · '+esc(s.staff_roles?.name||'')+'</option>').join('');
  if(!id){financeRows=[];document.getElementById('financeList').innerHTML='';document.getElementById('financeSummary').textContent='Selecione um evento para consultar.';return;}
  updateConvAmountForStaff();
