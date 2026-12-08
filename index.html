@@ -275,10 +275,10 @@ async function signIn(){const email=document.getElementById('adminEmail').value.
 async function claimAdmin(){const {error}=await db.rpc('claim_primary_admin');if(error){msg('loginMsg','Não foi possível liberar o administrador: '+error.message,'error');await db.auth.signOut();return;}await openDashboard();}
 async function logout(){await db.auth.signOut();document.getElementById('headerActions').classList.add('hidden');show('home');}
 async function openDashboard(){document.getElementById('headerActions').classList.remove('hidden');show('dashboard');try{await Promise.all([loadRoles(),loadStaff(),loadEvents()]);}catch(e){alert('Erro ao carregar painel: '+e.message);}}
-async function loadStaff(){const {data,error}=await db.from('staff').select('*,staff_roles(name)').order('created_at',{ascending:false});if(error)throw error;staff=data||[];document.getElementById('statStaff').textContent=staff.length;document.getElementById('statPending').textContent=staff.filter(x=>x.status==='pending').length;renderStaff();}
+async function loadStaff(){const {data,error}=await db.from('staff').select('*,staff_roles(name)').order('created_at',{ascending:false});if(error)throw error;staff=data||[];const active=staff.filter(x=>!x.excluded_at);document.getElementById('statStaff').textContent=active.length;document.getElementById('statPending').textContent=active.filter(x=>x.status==='pending').length;renderStaff();}
 function renderStaff(){
  const q=(document.getElementById('staffSearch')?.value||'').toLowerCase();
- const rows=staff.filter(s=>String(s.full_name||'').toLowerCase().includes(q)||String(s.cpf||'').includes(q));
+ const rows=staff.filter(s=>!s.excluded_at&&(String(s.full_name||'').toLowerCase().includes(q)||String(s.cpf||'').includes(q)));
  document.getElementById('staffList').innerHTML=rows.map(s=>{
   const statusLabel=s.status==='approved'?'Aprovado':s.status==='rejected'?'Reprovado':'Aguardando aprovação';
   return `
@@ -288,11 +288,12 @@ function renderStaff(){
     <small>Contrato intermitente: <b>${s.accepts_intermittent?'Sim':'Não'}</b></small>
     ${s.notes?`<div class="notice"><b>Observação:</b> ${esc(s.notes)}</div>`:''}
    </div><span class="pill">${statusLabel}</span></div>
-   <div class="actions">${s.status!=='approved'?'<button onclick="setStaffStatus(\''+s.id+'\',\'approved\')">Aprovar cadastro</button>':''}${s.status!=='rejected'?'<button class="danger" onclick="setStaffStatus(\''+s.id+'\',\'rejected\')">Reprovar cadastro</button>':''}</div>
+   <div class="actions">${s.status!=='approved'?'<button onclick="setStaffStatus(\''+s.id+'\',\'approved\')">Aprovar cadastro</button>':''}${s.status!=='rejected'?'<button class="danger" onclick="setStaffStatus(\''+s.id+'\',\'rejected\')">Reprovar cadastro</button>':''}<button class="danger" onclick="excludeStaff(\''+s.id+'\')">Excluir cadastro</button></div>
   </div>`;
  }).join('')||'<p class="muted">Nenhum cadastro encontrado.</p>';
 }
 async function setStaffStatus(id,status){const {error}=await db.from('staff').update({status}).eq('id',id);if(error){alert(error.message);return;}await Promise.all([loadStaff(),loadEventRegistrations(),loadPublicVacancies()]);}
+async function excludeStaff(id){const person=staff.find(s=>s.id===id);if(!person||person.excluded_at)return;if(!confirm('Excluir '+person.full_name+' do cadastro ativo? Essa pessoa sairá das listas e não poderá receber novas convocações. Convocações futuras ainda não realizadas serão canceladas; o histórico de pagamentos e trabalhos será preservado.'))return;const stamp=new Date().toISOString();const {error}=await db.from('staff').update({excluded_at:stamp,status:'rejected'}).eq('id',id).is('excluded_at',null);if(error){alert('Não foi possível excluir o cadastro: '+error.message);return;}const {error:convError}=await db.from('convocations').update({status:'cancelled'}).eq('staff_id',id).in('status',['invited','confirmed','waitlist']);await Promise.all([loadStaff(),loadEventRegistrations(),loadPublicVacancies()]);if(!document.getElementById('financeTab').classList.contains('hidden'))await loadFinance();if(convError)alert('Cadastro excluído, mas não foi possível cancelar todas as convocações pendentes: '+convError.message);else alert('Cadastro excluído. A pessoa não aparecerá mais para novas convocações. O histórico foi preservado.');}
 async function loadEvents(){
  const {data,error}=await db.from('events').select('*').order('event_date',{ascending:false});
  if(error)throw error;
@@ -328,9 +329,9 @@ function configureIntermittentRegistration(required){const block=document.getEle
 
 async function loadEventRegistrations(){
  const host=document.getElementById('eventRegistrationList');if(host)host.innerHTML='<p class="muted">Carregando pessoas inscritas...</p>';
- const {data,error}=await db.from('event_registrations').select('id,created_at,staff:staff!event_registrations_staff_id_fkey(id,full_name,rg,cpf,phone,pix_key,status,accepts_intermittent,ctps,pis,photo_path,lgpd_consent),event_roles:event_roles!event_registrations_event_role_id_fkey(id,events(id,name,event_date),staff_roles(name))').order('created_at',{ascending:false});
+ const {data,error}=await db.from('event_registrations').select('id,created_at,staff:staff!event_registrations_staff_id_fkey(id,full_name,rg,cpf,phone,pix_key,status,excluded_at,accepts_intermittent,ctps,pis,photo_path,lgpd_consent),event_roles:event_roles!event_registrations_event_role_id_fkey(id,events(id,name,event_date),staff_roles(name))').order('created_at',{ascending:false});
  if(error){if(host)host.innerHTML='<p class="error">Erro ao carregar inscrições por evento: '+esc(error.message)+'</p>';return;}
- eventRegistrations=data||[];
+ eventRegistrations=(data||[]).filter(x=>!x.staff?.excluded_at);
  const filter=document.getElementById('registrationEventFilter'),current=filter?.value||'';
  if(filter){const ids=[...new Set(eventRegistrations.map(x=>x.event_roles?.events?.id).filter(Boolean))];const opts=events.filter(e=>ids.includes(e.id));filter.innerHTML='<option value="">Todos os eventos</option>'+opts.map(e=>'<option value="'+e.id+'">'+esc(e.name)+' · '+(e.event_date||'')+'</option>').join('');filter.value=opts.some(e=>e.id===current)?current:'';}
  renderEventRegistrations();
@@ -351,9 +352,9 @@ function selectRegistrationEvent(id){const filter=document.getElementById('regis
 async function loadApplications(){
  const host=document.getElementById('applicationList');if(!host)return;
  host.innerHTML='<p class="muted">Carregando candidaturas...</p>';
- const {data,error}=await db.from('event_applications').select('id,status,created_at,staff:staff!event_applications_staff_id_fkey(full_name,rg,cpf,phone,pix_key,accepts_intermittent,ctps,pis,photo_path,lgpd_consent,lgpd_consent_at),event_roles:event_roles!event_applications_event_role_id_fkey(id,events(id,name,event_date),staff_roles(name))').order('created_at',{ascending:false});
+ const {data,error}=await db.from('event_applications').select('id,status,created_at,staff:staff!event_applications_staff_id_fkey(full_name,rg,cpf,phone,pix_key,status,excluded_at,accepts_intermittent,ctps,pis,photo_path,lgpd_consent,lgpd_consent_at),event_roles:event_roles!event_applications_event_role_id_fkey(id,events(id,name,event_date),staff_roles(name))').order('created_at',{ascending:false});
  if(error){host.innerHTML='<p class="error">Erro ao carregar candidaturas: '+esc(error.message)+'</p>';return;}
- applications=data||[];
+ applications=(data||[]).filter(a=>!a.staff?.excluded_at);
  const filter=document.getElementById('applicationEventFilter');
  const current=filter?.value||'';
  if(filter){const eventOptions=[...new Map(applications.map(a=>[a.event_roles?.events?.id,a.event_roles?.events]).filter(x=>x[0]&&x[1])).values()];filter.innerHTML='<option value="">Todos os eventos</option>'+eventOptions.map(e=>'<option value="'+e.id+'">'+esc(e.name)+' · '+(e.event_date||'')+'</option>').join('');filter.value=eventOptions.some(e=>e.id===current)?current:'';}
@@ -477,7 +478,7 @@ async function loadFinance(){
  const defaultSlot=eventRoles.find(r=>r.event_id===id);
  const amountField=document.getElementById('convAmount');
  if(defaultSlot&&amountField&&!amountField.value)amountField.value=Number(defaultSlot.default_amount||0);
- document.getElementById('convStaff').innerHTML='<option value="">Selecione colaborador aprovado</option>'+staff.filter(s=>s.status==='approved').map(s=>'<option value="'+s.id+'">'+esc(s.full_name)+' · '+esc(s.staff_roles?.name||'')+'</option>').join('');
+ document.getElementById('convStaff').innerHTML='<option value="">Selecione colaborador aprovado</option>'+staff.filter(s=>s.status==='approved'&&!s.excluded_at).map(s=>'<option value="'+s.id+'">'+esc(s.full_name)+' · '+esc(s.staff_roles?.name||'')+'</option>').join('');
  if(!id){financeRows=[];document.getElementById('financeList').innerHTML='';document.getElementById('financeSummary').textContent='Selecione um evento para consultar.';return;}
  const {data,error}=await db.from('convocations').select('id,status,individual_amount,whatsapp_message,staff:staff!convocations_staff_id_fkey(full_name,phone,pix_key,staff_roles:staff_roles!staff_role_id_fkey(name)),payments:payments!payments_convocation_id_fkey(amount_paid,status,paid_at)').eq('event_id',id);
  if(error){document.getElementById('financeSummary').textContent='Erro ao carregar convocações: '+error.message;document.getElementById('financeList').innerHTML='<p class="error">Não foi possível carregar a lista. Atualize a página ou tente novamente.</p>';return;}
@@ -497,7 +498,7 @@ async function createConvocation(){
  if(!event_id||!staff_id||individual_amount<0){alert('Selecione o evento e o colaborador. Confira o valor combinado.');return;}
  const person=staff.find(s=>s.id===staff_id);
  const event=events.find(e=>e.id===event_id);
- if(!person||!event){alert('Não consegui localizar o evento ou colaborador selecionado. Atualize a página e tente novamente.');return;}
+ if(!person||!event||person.excluded_at||person.status!=='approved'){alert('Este colaborador não está disponível para convocação. Atualize a lista e selecione outra pessoa.');return;}
  let phone=String(person.phone||'').replace(/\D/g,'');
  if(phone.startsWith('55')&&(phone.length===12||phone.length===13))phone=phone.slice(2);
  if(phone.length<10){alert('Este colaborador não tem um WhatsApp válido cadastrado. Corrija o telefone no cadastro antes de convocar.');return;}
