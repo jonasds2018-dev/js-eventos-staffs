@@ -313,7 +313,35 @@ function renderStaff(){
  }).join('')||'<p class="muted">Nenhum cadastro encontrado.</p>';
 }
 async function setStaffStatus(id,status){const {error}=await db.from('staff').update({status}).eq('id',id);if(error){alert(error.message);return;}await Promise.all([loadStaff(),loadEventRegistrations(),loadPublicVacancies()]);}
-async function excludeStaff(id){const person=staff.find(s=>s.id===id);if(!person||person.excluded_at)return;if(!confirm('Excluir '+person.full_name+' do cadastro ativo? Essa pessoa sairá das listas e não poderá receber novas convocações. O histórico de trabalhos e pagamentos será preservado.'))return;try{const stamp=new Date().toISOString();const {data,error}=await db.from('staff').update({excluded_at:stamp,status:'rejected'}).eq('id',id).is('excluded_at',null).select('id,excluded_at').maybeSingle();if(error)throw error;if(!data?.id)throw new Error('O banco não confirmou a exclusão. Verifique se você está conectado como administrador e tente novamente.');await Promise.all([loadStaff(),loadEventRegistrations(),loadPublicVacancies()]);const financeTab=document.getElementById('financeTab');if(financeTab&&!financeTab.classList.contains('hidden'))await loadFinance();alert('Cadastro de '+person.full_name+' excluído com sucesso. A pessoa não poderá receber novas convocações. O histórico foi preservado.');}catch(err){console.error('Erro ao excluir cadastro:',err);alert('Não foi possível excluir o cadastro: '+(err.message||'Erro desconhecido'));}}
+async function excludeStaff(id){
+ const person=staff.find(s=>s.id===id);
+ if(!person){alert('Não encontrei esse cadastro. Atualize a página e tente novamente.');return;}
+ if(person.excluded_at){alert('Esse cadastro já está excluído.');return;}
+ if(!window.confirm('Deseja realmente excluir '+person.full_name+' do cadastro ativo? O histórico de trabalhos e pagamentos será preservado.'))return;
+ const buttons=[...document.querySelectorAll('#staffList button')];
+ const button=buttons.find(b=>b.getAttribute('onclick')===("excludeStaff('"+id+"')"));
+ if(button){button.disabled=true;button.textContent='Excluindo...';}
+ try{
+  const stamp=new Date().toISOString();
+  const {data,error}=await db.from('staff').update({excluded_at:stamp,status:'rejected'}).eq('id',id).is('excluded_at',null).select('id,excluded_at').maybeSingle();
+  if(error)throw error;
+  if(!data?.id)throw new Error('O banco não confirmou a alteração. Confira se o acesso de administrador está ativo e tente novamente.');
+  staff=staff.map(s=>s.id===id?{...s,excluded_at:data.excluded_at,status:'rejected'}:s);
+  renderStaff();
+  document.getElementById('statStaff').textContent=staff.filter(s=>!s.excluded_at).length;
+  document.getElementById('statPending').textContent=staff.filter(s=>!s.excluded_at&&s.status==='pending').length;
+  alert('Cadastro de '+person.full_name+' excluído com sucesso. Ele não aparecerá mais nas listas de candidatos e não poderá receber novas convocações. O histórico foi preservado.');
+  Promise.all([loadStaff(),loadEventRegistrations(),loadPublicVacancies()]).then(()=>{
+   const financeTab=document.getElementById('financeTab');
+   if(financeTab&&!financeTab.classList.contains('hidden'))loadFinance().catch(e=>console.warn('Atualização do financeiro:',e));
+  }).catch(e=>console.warn('Cadastro excluído; houve falha ao atualizar uma das listas:',e));
+ }catch(err){
+  console.error('Erro ao excluir cadastro:',err);
+  if(button){button.disabled=false;button.textContent='Excluir cadastro';}
+  alert('Não foi possível excluir o cadastro: '+(err.message||'Erro desconhecido'));
+ }
+}
+window.excludeStaff=excludeStaff;
 async function loadEvents(){
  const {data,error}=await db.from('events').select('*').order('event_date',{ascending:false});
  if(error)throw error;
