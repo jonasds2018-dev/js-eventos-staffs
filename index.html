@@ -251,7 +251,7 @@ td{background:#121a32;color:#e9edff}
 </section>
 <section id="login" class="hidden"><div class="card"><h2>Área administrativa</h2><p class="muted">Entre com seu e-mail e senha. No primeiro acesso, crie sua senha.</p><label>E-mail</label><input id="adminEmail" type="email" value="jonasds2018@gmail.com"><label>Senha</label><input id="adminPassword" type="password" minlength="8" placeholder="Mínimo de 8 caracteres"><div class="actions"><button onclick="signIn()">Entrar</button><button class="secondary" onclick="show('home')">Voltar</button></div><p id="loginMsg"></p></div></section>
 <section id="dashboard" class="hidden">
- <div class="statgrid"><div class="stat">Colaboradores ativos<b id="statStaff">0</b></div><div class="stat">Cadastros ativos<b id="statPending">0</b></div><div class="stat">Eventos cadastrados<b id="statEvents">0</b></div><div class="stat">Pagamentos pendentes<b id="statDue">R$ 0,00</b></div></div>
+ <div class="statgrid"><div class="stat">Colaboradores ativos<b id="statStaff">0</b></div><div class="stat">Total de cadastros<b id="statPending">0</b></div><div class="stat">Eventos cadastrados<b id="statEvents">0</b></div><div class="stat">Pagamentos pendentes<b id="statDue">R$ 0,00</b></div></div>
  <div class="tabs"><button class="active" data-tab="staffTab" onclick="tab('staffTab',this)">Colaboradores</button><button data-tab="eventsTab" onclick="tab('eventsTab',this)">Eventos</button><button data-tab="convocationsTab" onclick="tab('convocationsTab',this)">Convocações</button><button data-tab="applicationsTab" onclick="tab('applicationsTab',this)">Inscrições</button><button data-tab="financeTab" onclick="tab('financeTab',this)">Financeiro</button><button data-tab="rolesTab" onclick="tab('rolesTab',this)">Funções</button></div>
  <section id="staffTab" class="card"><div class="itemhead"><h2>Colaboradores</h2><input id="staffSearch" placeholder="Buscar nome ou CPF" oninput="renderStaff()" style="max-width:260px"></div><div id="staffList"></div><div id="editStaffPanel" class="card hidden" style="margin-top:16px;border-color:#35e0c1"><div class="itemhead"><h2>Editar candidato</h2><button type="button" class="secondary" onclick="closeEditStaff()">Fechar</button></div><input type="hidden" id="editStaffId"><div class="grid"><div><label>Nome completo *</label><input id="editStaffName" maxlength="140"></div><div><label>RG *</label><input id="editStaffRg" maxlength="30"></div><div><label>CPF *</label><input id="editStaffCpf" inputmode="numeric" maxlength="14"></div><div><label>WhatsApp com DDD *</label><input id="editStaffPhone" inputmode="tel" maxlength="20"></div><div><label>Chave Pix *</label><input id="editStaffPix" maxlength="160"></div><div><label>Banco do Pix *</label><input id="editStaffBank" maxlength="100"></div><div><label>Função desejada *</label><select id="editStaffRole"></select></div><div><label>Aceita contrato intermitente?</label><select id="editStaffIntermittent"><option value="true">Sim</option><option value="false">Não</option></select></div><div><label>CTPS</label><input id="editStaffCtps" maxlength="30"></div><div><label>PIS</label><input id="editStaffPis" maxlength="20"></div></div><label>Observações</label><textarea id="editStaffNotes"></textarea><div class="actions"><button type="button" id="saveStaffEditBtn" onclick="saveStaffEdit()">Salvar alterações</button><button type="button" class="secondary" onclick="closeEditStaff()">Cancelar</button></div><p id="editStaffMsg" role="status"></p></div></section>
  <section id="convocationsTab" class="card hidden"><h2>Convocações</h2><p class="muted">Escolha um evento e selecione qualquer colaborador já cadastrado. A convocação oficial é feita por aqui.</p><label>Evento</label><select id="convocationEvent" onchange="loadConvocations()"><option value="">Selecione um evento</option></select><div class="notice">A candidatura não garante vaga. A participação só fica confirmada após sua convocação oficial.</div><div class="grid"><div><label>Colaborador</label><select id="convStaff" onchange="updateConvAmountForStaff()"><option value="">Selecione um colaborador</option></select></div><div><label>Valor combinado (R$)</label><input id="convAmount" type="number" min="0" step="0.01" placeholder="Ex.: 160,00"></div><div class="actions" style="align-items:end"><button type="button" onclick="createConvocation()">Convocar + WhatsApp</button></div></div><div class="actions"><button type="button" class="secondary" onclick="exportExcel()">Baixar Excel dos convocados</button></div><div id="convocationList"></div></section>
@@ -296,12 +296,12 @@ async function signIn(){const email=document.getElementById('adminEmail').value.
 async function claimAdmin(){const {error}=await db.rpc('claim_primary_admin');if(error){msg('loginMsg','Não foi possível liberar o administrador: '+error.message,'error');await db.auth.signOut();return;}await openDashboard();}
 async function logout(){await db.auth.signOut();document.getElementById('headerActions').classList.add('hidden');show('home');}
 async function openDashboard(){document.getElementById('headerActions').classList.remove('hidden');show('dashboard');try{await Promise.all([loadRoles(),loadStaff(),loadEvents()]);}catch(e){alert('Erro ao carregar painel: '+e.message);}}
-async function loadStaff(){const {data,error}=await db.from('staff').select('*,staff_roles(name)').order('created_at',{ascending:false});if(error)throw error;staff=data||[];const active=staff.filter(x=>!x.excluded_at);await Promise.all(active.map(async person=>{person.photo_url=null;if(person.photo_path){const signed=await db.storage.from('staff-private').createSignedUrl(person.photo_path,3600);if(!signed.error&&signed.data?.signedUrl)person.photo_url=signed.data.signedUrl;}}));document.getElementById('statStaff').textContent=active.length;document.getElementById('statPending').textContent=active.length;renderStaff();}
+async function loadStaff(){const {data,error}=await db.from('staff').select('*,staff_roles(name)').order('created_at',{ascending:false});if(error)throw error;staff=data||[];const active=staff.filter(x=>!x.excluded_at);await Promise.all(active.map(async person=>{person.photo_url=null;if(person.photo_path){const signed=await db.storage.from('staff-private').createSignedUrl(person.photo_path,3600);if(!signed.error&&signed.data?.signedUrl)person.photo_url=signed.data.signedUrl;}}));document.getElementById('statStaff').textContent=active.length;document.getElementById('statPending').textContent=staff.length;renderStaff();}
 function renderStaff(){
  const q=(document.getElementById('staffSearch')?.value||'').toLowerCase();
- const rows=staff.filter(s=>!s.excluded_at&&(String(s.full_name||'').toLowerCase().includes(q)||String(s.cpf||'').includes(q)));
+ const rows=staff.filter(s=>(String(s.full_name||'').toLowerCase().includes(q)||String(s.cpf||'').includes(q)));
  document.getElementById('staffList').innerHTML=rows.map(s=>{
-  const statusLabel='Cadastro ativo';
+  const statusLabel=s.excluded_at?'Cadastro arquivado':'Cadastro ativo';
   const photo=s.photo_url?'<img src="'+esc(s.photo_url)+'" alt="Foto de '+esc(s.full_name||'colaborador')+'" style="width:68px;height:68px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex-shrink:0">':'<div style="width:68px;height:68px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--muted);font-size:11px;text-align:center;flex-shrink:0">Sem foto</div>';
   return `
   <div class="item">
@@ -311,7 +311,7 @@ function renderStaff(){
     <small>Contrato intermitente: <b>${s.accepts_intermittent?'Sim':'Não'}</b></small>
     ${s.notes?`<div class="notice"><b>Observação:</b> ${esc(s.notes)}</div>`:''}
    </div></div><span class="pill">${statusLabel}</span></div>
-   <div class="actions"><button type="button" class="secondary" onclick="openEditStaff('${s.id}')">Editar candidato</button><button type="button" class="danger" data-staff-id="${s.id}" onclick="window.excludeStaff(this.dataset.staffId)">Excluir cadastro</button></div>
+   <div class="actions"><button type="button" class="secondary" onclick="openEditStaff('${s.id}')">Editar cadastro</button>${s.excluded_at?'<button type="button" onclick="restoreStaff(\''+s.id+'\')">Reativar colaborador</button>':'<button type="button" class="danger" data-staff-id="'+s.id+'" onclick="window.excludeStaff(this.dataset.staffId)">Arquivar cadastro</button>'}</div>
   </div>`;
  }).join('')||'<p class="muted">Nenhum cadastro encontrado.</p>';
 }
@@ -376,7 +376,7 @@ async function excludeStaff(id){
   staff=staff.map(s=>s.id===id?{...s,excluded_at:data.excluded_at,status:'rejected'}:s);
   renderStaff();
   document.getElementById('statStaff').textContent=staff.filter(s=>!s.excluded_at).length;
-  document.getElementById('statPending').textContent=staff.filter(s=>!s.excluded_at).length;
+  document.getElementById('statPending').textContent=staff.length;
   alert('Cadastro de '+person.full_name+' excluído com sucesso. Ele não aparecerá mais nas listas de candidatos e não poderá receber novas convocações. O histórico foi preservado.');
   Promise.all([loadStaff(),loadEventRegistrations(),loadPublicVacancies()]).then(()=>{
    const financeTab=document.getElementById('financeTab');
@@ -387,6 +387,15 @@ async function excludeStaff(id){
   if(button){button.disabled=false;button.textContent='Excluir cadastro';}
   alert('Não foi possível excluir o cadastro: '+(err.message||'Erro desconhecido'));
  }
+}
+async function restoreStaff(id){
+ const person=staff.find(s=>s.id===id);
+ if(!person||!person.excluded_at)return;
+ if(!confirm('Reativar '+person.full_name+' para voltar à lista de colaboradores disponíveis?'))return;
+ const {data,error}=await db.from('staff').update({excluded_at:null,status:'approved',updated_at:new Date().toISOString()}).eq('id',id).select('id').maybeSingle();
+ if(error||!data?.id){alert('Não foi possível reativar: '+(error?.message||'o banco não confirmou a alteração.'));return;}
+ await loadStaff();
+ alert(person.full_name+' voltou para a base ativa de colaboradores.');
 }
 window.excludeStaff=excludeStaff;
 async function loadEvents(){
