@@ -510,6 +510,7 @@ async function inviteEventRegistration(registrationId){
  event.venue_address?'Endereço: '+event.venue_address:'',
  event.staff_entry?'🚪 Entrada da equipe: '+event.staff_entry:'',
  event.access_instructions?'ℹ️ Orientações: '+event.access_instructions:'',
+ (String(roleEvent.staff_roles?.name||'').toLowerCase().includes('caixa')?'💵 Atenção: todos os caixas também trabalharão com dinheiro. Se você tiver uma pochete, leve-a, pois ajuda bastante.':''),
  amount>0?'💰 Valor combinado: '+brl(amount):'💰 Valor: a combinar',
  event.requires_intermittent?'📄 Este evento exige contrato intermitente.':'📄 Este evento não exige contrato intermitente.',
  paymentDeadlineMessage(event),
