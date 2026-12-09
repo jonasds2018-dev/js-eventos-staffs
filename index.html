@@ -439,9 +439,77 @@ async function renderEventRegistrations(){
  const summary=document.getElementById('registrationSummary');
  if(summary)summary.innerHTML='<div class="stat">Cadastros no filtro<b>'+rows.length+'</b></div><div class="stat">Aguardando aprovação<b>'+rows.filter(x=>(x.staff?.status||'pending')==='pending').length+'</b></div><div class="stat">Aprovados<b>'+rows.filter(x=>x.staff?.status==='approved').length+'</b></div><div class="stat">Reprovados<b>'+rows.filter(x=>x.staff?.status==='rejected').length+'</b></div>';
  if(!rows.length){host.innerHTML='<p class="muted">Nenhuma pessoa cadastrada para este evento ainda.</p>';return;}
- const cards=await Promise.all(rows.map(async x=>{const p=x.staff||{},ev=x.event_roles?.events||{};let photo='';if(p.photo_path){const signed=await db.storage.from('staff-private').createSignedUrl(p.photo_path,3600);if(!signed.error&&signed.data?.signedUrl)photo='<img src="'+esc(signed.data.signedUrl)+'" alt="Foto de '+esc(p.full_name||'colaborador')+'" style="width:88px;height:88px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">';}const status=p.status||'pending',label=status==='approved'?'Cadastro aprovado':status==='rejected'?'Cadastro reprovado':'Aguardando aprovação';return '<div class="item"><div class="itemhead"><div style="display:flex;gap:14px;align-items:flex-start">'+photo+'<div><b>'+esc(p.full_name||'Colaborador')+'</b><div class="muted">'+esc(ev.name||'Evento')+' · '+esc(x.event_roles?.staff_roles?.name||'Função')+' · '+(ev.event_date||'')+'</div><div class="muted">Cadastro: '+(x.created_at?new Date(x.created_at).toLocaleString('pt-BR'):'')+'</div></div></div><span class="pill">'+label+'</span></div><div class="grid" style="margin-top:12px"><div><small>RG</small><div>'+esc(p.rg||'Não informado')+'</div></div><div><small>CPF</small><div>'+esc(p.cpf||'')+'</div></div><div><small>WhatsApp</small><div>'+esc(p.phone||'')+'</div></div><div><small>Chave Pix</small><div>'+esc(p.pix_key||'')+'</div></div><div><small>Banco do Pix</small><div>'+esc(p.pix_bank||'Não informado')+'</div></div><div><small>Contrato intermitente</small><div>'+(p.accepts_intermittent?'Sim':'Não')+'</div></div><div><small>CTPS</small><div>'+esc(p.ctps||'Não informado')+'</div></div><div><small>PIS</small><div>'+esc(p.pis||'Não informado')+'</div></div><div><small>Consentimento LGPD</small><div>'+(p.lgpd_consent?'Aceito':'Não registrado')+'</div></div></div><div class="actions">'+(status!=='approved'?'<button onclick="setStaffStatus(\''+p.id+'\',\'approved\')">Aprovar cadastro</button>':'')+(status!=='rejected'?'<button class="danger" onclick="setStaffStatus(\''+p.id+'\',\'rejected\')">Reprovar cadastro</button>':'')+'<button type="button" class="danger" onclick="removeEventRegistration(\''+x.id+'\')">Excluir inscrição do evento</button></div></div>'; }));
+ const cards=await Promise.all(rows.map(async x=>{const p=x.staff||{},ev=x.event_roles?.events||{};let photo='';if(p.photo_path){const signed=await db.storage.from('staff-private').createSignedUrl(p.photo_path,3600);if(!signed.error&&signed.data?.signedUrl)photo='<img src="'+esc(signed.data.signedUrl)+'" alt="Foto de '+esc(p.full_name||'colaborador')+'" style="width:88px;height:88px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">';}const status=p.status||'pending',label=status==='approved'?'Cadastro aprovado':status==='rejected'?'Cadastro reprovado':'Aguardando aprovação';return '<div class="item"><div class="itemhead"><div style="display:flex;gap:14px;align-items:flex-start">'+photo+'<div><b>'+esc(p.full_name||'Colaborador')+'</b><div class="muted">'+esc(ev.name||'Evento')+' · '+esc(x.event_roles?.staff_roles?.name||'Função')+' · '+(ev.event_date||'')+'</div><div class="muted">Cadastro: '+(x.created_at?new Date(x.created_at).toLocaleString('pt-BR'):'')+'</div></div></div><span class="pill">'+label+'</span></div><div class="grid" style="margin-top:12px"><div><small>RG</small><div>'+esc(p.rg||'Não informado')+'</div></div><div><small>CPF</small><div>'+esc(p.cpf||'')+'</div></div><div><small>WhatsApp</small><div>'+esc(p.phone||'')+'</div></div><div><small>Chave Pix</small><div>'+esc(p.pix_key||'')+'</div></div><div><small>Banco do Pix</small><div>'+esc(p.pix_bank||'Não informado')+'</div></div><div><small>Contrato intermitente</small><div>'+(p.accepts_intermittent?'Sim':'Não')+'</div></div><div><small>CTPS</small><div>'+esc(p.ctps||'Não informado')+'</div></div><div><small>PIS</small><div>'+esc(p.pis||'Não informado')+'</div></div><div><small>Consentimento LGPD</small><div>'+(p.lgpd_consent?'Aceito':'Não registrado')+'</div></div></div><div class="actions">'+(status!=='approved'?'<button onclick="setStaffStatus(\''+p.id+'\',\'approved\')">Aprovar cadastro</button>':'')+(status!=='rejected'?'<button class="danger" onclick="setStaffStatus(\''+p.id+'\',\'rejected\')">Reprovar cadastro</button>':'')+(status==='approved'?'<button type="button" onclick="inviteEventRegistration(\''+x.id+'\')">Convocar + WhatsApp</button>':'<small class="muted">Aprove o cadastro para liberar a convocação.</small>')+'<button type="button" class="danger" onclick="removeEventRegistration(\''+x.id+'\')">Excluir inscrição do evento</button></div></div>'; }));
  host.innerHTML=cards.join('');
 }
+
+async function inviteEventRegistration(registrationId){
+ const registration=eventRegistrations.find(x=>x.id===registrationId);
+ if(!registration){alert('Inscrição não encontrada. Atualize a lista e tente novamente.');return;}
+ const person=registration.staff||{};
+ const roleEvent=registration.event_roles||{};
+ const event=events.find(e=>e.id===roleEvent.events?.id);
+ const roleSlot=eventRoles.find(r=>r.id===roleEvent.id);
+ if(!event||!person.id){alert('Não encontrei os dados completos do evento ou do candidato. Atualize a página.');return;}
+ if(person.status!=='approved'||person.excluded_at){alert('Aprove o cadastro do candidato antes de convocar.');return;}
+ let phone=String(person.phone||'').replace(/\D/g,'');
+ if(phone.startsWith('55')&&(phone.length===12||phone.length===13))phone=phone.slice(2);
+ if(phone.length<10){alert('Este candidato não tem WhatsApp válido. Corrija o telefone no cadastro.');return;}
+ const date=event.event_date?new Date(event.event_date+'T12:00:00').toLocaleDateString('pt-BR'):'Data a confirmar';
+ const amount=Number(roleSlot?.default_amount||0);
+ const lines=[
+ 'Olá, '+(person.full_name||'')+'! Tudo bem?',
+ '',
+ 'Você está sendo convocado(a) pela JS Eventos & Staffs para trabalhar neste evento:',
+ '',
+ '📌 Evento: '+event.name,
+ '👷 Função: '+(roleEvent.staff_roles?.name||'a combinar'),
+ '📅 Data: '+date,
+ event.staff_arrival?'🕒 Chegada da equipe: '+event.staff_arrival:'',
+ event.event_start?'⏰ Início: '+event.event_start:'',
+ event.event_end?'🏁 Encerramento: '+event.event_end:'',
+ event.venue_name?'📍 Local: '+event.venue_name:'',
+ event.venue_address?'Endereço: '+event.venue_address:'',
+ event.staff_entry?'🚪 Entrada da equipe: '+event.staff_entry:'',
+ event.access_instructions?'ℹ️ Orientações: '+event.access_instructions:'',
+ amount>0?'💰 Valor combinado: '+brl(amount):'💰 Valor: a combinar',
+ event.requires_intermittent?'📄 Este evento exige contrato intermitente.':'📄 Este evento não exige contrato intermitente.',
+ '',
+ 'Por favor, confirme respondendo:',
+ '✅ ACEITO — se confirma sua participação.',
+ '❌ NÃO ACEITO — se não poderá participar.',
+ '',
+ 'Aguarde a confirmação da equipe após sua resposta.',
+ 'JS Eventos & Staffs'
+ ].filter(Boolean);
+ const whatsapp_message=lines.join('\n');
+ const wa=window.open('about:blank','_blank');
+ try{
+  const {data:existing,error:checkError}=await db.from('convocations').select('id,status').eq('event_id',event.id).eq('staff_id',person.id).maybeSingle();
+  if(checkError)throw checkError;
+  if(existing&&existing.status!=='cancelled'){
+   if(wa)wa.close();
+   alert('Este candidato já possui uma convocação registrada para este evento. Consulte o Financeiro.');
+   return;
+  }
+  const payload={event_id:event.id,staff_id:person.id,individual_amount:amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()};
+  if(existing){
+   const {error}=await db.from('convocations').update(payload).eq('id',existing.id);
+   if(error)throw error;
+  }else{
+   const {error}=await db.from('convocations').insert(payload);
+   if(error)throw error;
+  }
+  const url='https://api.whatsapp.com/send?phone=55'+phone+'&text='+encodeURIComponent(whatsapp_message);
+  if(wa)wa.location.href=url;
+  else alert('Convocação salva! O navegador bloqueou a abertura do WhatsApp. Acesse o Financeiro para abrir a mensagem.');
+  await loadFinance();
+ }catch(err){
+  if(wa)wa.close();
+  alert('Não foi possível registrar a convocação: '+(err.message||String(err)));
+ }
+}
+window.inviteEventRegistration=inviteEventRegistration;
 function selectRegistrationEvent(id){const filter=document.getElementById('registrationEventFilter');if(filter){filter.value=id;renderEventRegistrations();}}
 async function removeEventRegistration(id){
  const registration=eventRegistrations.find(x=>x.id===id);
