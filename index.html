@@ -5,7 +5,7 @@
 <title>JS Eventos & Staffs</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>var db=window.supabase.createClient("https://wshcnhnkwqmymovxtnou.supabase.co","sb_publishable_7T_v36TNE3No9OOzXQ3x9A__pwiLmcn");</script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <style>
 :root{--bg:#0b1220;--panel:#121e31;--panel2:#1a2a42;--line:#2a3c55;--txt:#f4f7fb;--muted:#9fb0c5;--green:#18b978;--gold:#f2b84b;--red:#e46b72}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1220,#111e30);color:var(--txt);font:15px Arial,sans-serif}header{padding:22px max(18px,calc((100% - 1120px)/2));background:#111d2e;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}h1{font-size:24px;margin:0;color:#fff}h1 span{color:var(--green)}header p{margin:5px 0 0;color:var(--muted)}main{max-width:1120px;margin:24px auto;padding:0 16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin:0 0 16px;box-shadow:0 12px 30px #0002}h2{font-size:19px;margin:0 0 15px}.muted,small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}label{display:block;font-size:13px;color:var(--muted);margin:9px 0 5px}input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#0b1525;color:var(--txt);font:inherit}textarea{min-height:80px}button,.btn{border:0;border-radius:9px;padding:12px 16px;background:var(--green);color:#062015;font-weight:bold;cursor:pointer}button.secondary{background:#30435e;color:white}button.warn{background:var(--gold);color:#2a1b00}button.danger{background:var(--red);color:#260609}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs button{background:#23354e;color:#e9f2fc}.tabs button.active{background:var(--green);color:#062015}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}.stat{padding:15px;border-radius:12px;background:var(--panel2)}.stat b{display:block;font-size:23px;margin-top:7px}.item{padding:13px;border:1px solid var(--line);border-radius:11px;margin:9px 0;background:#142238}.itemhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:#27445a;color:#b7f4d9;font-size:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{color:#b9c8d9}.notice{padding:12px;border-radius:9px;background:#20354c;color:#d9e9fa;margin:10px 0}.error{color:#ff9a9f}.success{color:#80e6b7}.right{margin-left:auto}@media(max-width:600px){header{padding:18px}main{margin:15px auto}.card{padding:15px}h1{font-size:21px}}
@@ -863,43 +863,59 @@ function updateConvAmountForStaff(){const eventId=document.getElementById('convo
 function openPaymentWhatsApp(id){const row=financeRows.find(r=>r.id===id);if(!row){alert('Pagamento não encontrado. Atualize a lista.');return;}let phone=String(row.staff?.phone||'').replace(/\D/g,'');if(phone.startsWith('55')&&(phone.length===12||phone.length===13))phone=phone.slice(2);if(phone.length<10){alert('Telefone do colaborador inválido. Corrija o cadastro.');return;}const paidAt=paymentList(row)[0]?.paid_at;const date=paidAt?new Date(paidAt).toLocaleDateString('pt-BR'):new Date().toLocaleDateString('pt-BR');const message=['Olá, '+(row.staff?.full_name||'')+'! Tudo bem?','Passando para informar que o pagamento referente ao evento '+(row.event?.name||'da JS Eventos & Staffs')+' foi realizado com sucesso.','💰 Valor pago: '+brl(paymentList(row)[0]?.amount_paid||row.individual_amount),'📅 Data do pagamento: '+date,'Agradecemos pelo trabalho e pela parceria!','JS Eventos & Staffs'].join('\n');const url='https://api.whatsapp.com/send?phone=55'+phone+'&text='+encodeURIComponent(message);window.open(url,'_blank','noopener');}
 async function savePayment(convocation_id,amount){const status=document.getElementById('pay-'+convocation_id).value;const {data:old,error:oldError}=await db.from('payments').select('id').eq('convocation_id',convocation_id).maybeSingle();if(oldError){alert('Não foi possível consultar o pagamento: '+oldError.message);return;}const row={convocation_id,amount_paid:status==='paid'?Number(amount):0,status,paid_at:status==='paid'?new Date().toISOString():null};const res=old?.id?await db.from('payments').update(row).eq('id',old.id):await db.from('payments').insert(row);if(res.error){alert(res.error.message);return;}await loadFinance();}
 async function saveConvStatus(id){const status=document.getElementById('status-'+id).value;const {error}=await db.from('convocations').update({status}).eq('id',id);if(error)alert(error.message);else await loadFinance();}
-async function exportExcel(){
- const rows=financeRows.filter(r=>r.status!=='cancelled'&&r.staff);
- if(!rows.length){alert('Não há pessoas convocadas para exportar neste evento.');return;}
- const data=[];
- for(const r of rows){
-  let photoUrl='';
-  if(r.staff.photo_path){
-   const signed=await db.storage.from('staff-private').createSignedUrl(r.staff.photo_path,604800);
-   photoUrl=!signed.error?(signed.data?.signedUrl||''):'';
-  }
-  data.push({
-   Evento:r.event?.name||'',
-   DataEvento:r.event?.event_date||'',
-   NomeCompleto:r.staff.full_name||'',
-   RG:r.staff.rg||'',
-   CPF:r.staff.cpf||'',
-   TelefoneWhatsApp:r.staff.phone||'',
-   Funcao:r.staff.staff_roles?.name||'',
-   AceitaContratoIntermitente:r.staff.accepts_intermittent===true?'Sim':r.staff.accepts_intermittent===false?'Não':'',
-   CTPS:r.staff.ctps||'',
-   PIS:r.staff.pis||'',
-   ChavePix:r.staff.pix_key||'',
-   BancoPix:r.staff.pix_bank||'',
-   Observacoes:r.staff.notes||'',
-   ConsentimentoLGPD:r.staff.lgpd_consent?'Sim':'Não',
-   DataConsentimentoLGPD:r.staff.lgpd_consent_at||'',
-   DataCadastro:r.staff.created_at||'',
-   FotoRosto:photoUrl||r.staff.photo_path||''
-  });
+async async function exportExcel(){
+  const rows=financeRows.filter(r=>r.status!=='cancelled'&&r.staff);
+  if(!rows.length){alert('Não há pessoas convocadas para exportar neste evento.');return;}
+  const button=[...document.querySelectorAll('button')].find(b=>/excel|baixar/i.test(b.textContent||''));
+  if(button){button.disabled=true;button.dataset.oldText=button.textContent;button.textContent='Preparando planilha...';}
+  try{
+   const wb=new ExcelJS.Workbook();wb.creator='JS Eventos & Staffs';wb.created=new Date();
+   const ws=wb.addWorksheet('Dados dos convocados');
+   ws.columns=[
+    {header:'Foto',key:'foto',width:12},{header:'Nome completo',key:'nome',width:32},
+    {header:'Evento',key:'evento',width:28},{header:'Data do evento',key:'dataEvento',width:16},
+    {header:'RG',key:'rg',width:18},{header:'CPF',key:'cpf',width:18},
+    {header:'Telefone / WhatsApp',key:'telefone',width:22},{header:'Função desejada',key:'funcao',width:22},
+    {header:'Aceita contrato intermitente',key:'intermitente',width:24},{header:'CTPS',key:'ctps',width:20},
+    {header:'PIS',key:'pis',width:20},{header:'Chave Pix',key:'pix',width:28},
+    {header:'Banco do Pix',key:'banco',width:22},{header:'Observações',key:'observacoes',width:34},
+    {header:'Consentimento LGPD',key:'lgpd',width:20},{header:'Data do consentimento',key:'dataLgpd',width:24},
+    {header:'Data do cadastro',key:'dataCadastro',width:22},{header:'Caminho da foto',key:'fotoArquivo',width:38}
+   ];
+   ws.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
+   ws.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF26364A'}};
+   ws.views=[{state:'frozen',ySplit:1}];
+   for(const r of rows){
+    const p=r.staff||{};
+    const row=ws.addRow({foto:'',nome:p.full_name||'',evento:r.event?.name||'',dataEvento:r.event?.event_date||'',
+     rg:p.rg||'',cpf:p.cpf||'',telefone:p.phone||'',funcao:p.staff_roles?.name||'',
+     intermitente:p.accepts_intermittent===true?'Sim':p.accepts_intermittent===false?'Não':'',
+     ctps:p.ctps||'',pis:p.pis||'',pix:p.pix_key||'',banco:p.pix_bank||'',observacoes:p.notes||'',
+     lgpd:p.lgpd_consent?'Sim':'Não',dataLgpd:p.lgpd_consent_at||'',dataCadastro:p.created_at||'',fotoArquivo:p.photo_path||''});
+    row.height=48;row.alignment={vertical:'middle',wrapText:true};
+    if(p.photo_path){
+     try{
+      const signed=await db.storage.from('staff-private').createSignedUrl(p.photo_path,300);
+      const url=signed.data?.signedUrl;if(!url)throw new Error(signed.error?.message||'Foto indisponível');
+      const response=await fetch(url);if(!response.ok)throw new Error('Falha ao baixar foto');
+      const blob=await response.blob();const mime=blob.type==='image/png'?'image/png':'image/jpeg';
+      const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
+      for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+      const imageId=wb.addImage({base64:'data:'+mime+';base64,'+btoa(binary),extension:mime==='image/png'?'png':'jpeg'});
+      ws.addImage(imageId,{tl:{col:0.18,row:row.number-0.82},ext:{width:42,height:42}});
+     }catch(photoError){console.warn('Foto não incluída para '+(p.full_name||'colaborador'),photoError);}
+    }
+   }
+   ws.autoFilter={from:{row:1,column:1},to:{row:1,column:ws.columns.length}};
+   const buffer=await wb.xlsx.writeBuffer();
+   const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+   const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;
+   link.download='JS-Eventos-Dados-dos-Convocados.xlsx';document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }catch(err){console.error(err);alert('Não foi possível gerar o Excel: '+(err?.message||err));}
+  finally{if(button){button.disabled=false;button.textContent=button.dataset.oldText||'Baixar Excel';delete button.dataset.oldText;}}
  }
- const ws=XLSX.utils.json_to_sheet(data);
- ws['!cols']=Object.keys(data[0]).map(k=>({wch:Math.min(32,Math.max(14,k.length+3))}));
- const wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,ws,'Dados dos convocados');
- XLSX.writeFile(wb,'JS-Eventos-Dados-dos-Convocados.xlsx');
-}
-document.getElementById('intermittent').addEventListener('change',e=>{const box=document.getElementById('intermittentFields');box.classList.toggle('hidden',e.target.value!=='true');box.querySelectorAll('input').forEach(i=>i.required=e.target.value==='true');});
+ document.getElementById('intermittent').addEventListener('change',e=>{const box=document.getElementById('intermittentFields');box.classList.toggle('hidden',e.target.value!=='true');box.querySelectorAll('input').forEach(i=>i.required=e.target.value==='true');});
 (async()=>{try{await loadRoles();await loadPublicVacancies();}catch(e){console.warn(e);}const {data}=await db.auth.getSession();if(data.session){const {data:u}=await db.auth.getUser();if(u.user?.email?.toLowerCase()==='jonasds2018@gmail.com')await claimAdmin();}})();
 document.getElementById('createEventBtn').addEventListener('click',()=>{createEvent().catch(err=>{console.error(err);const m=document.getElementById('eventMsg');m.className='error';m.textContent='Falha inesperada ao cadastrar: '+(err?.message||String(err));});});
 </script>
