@@ -816,9 +816,13 @@ async function createConvocation(){
  event.venue_address?'Endereço: '+event.venue_address:'',
  event.staff_entry?'🚪 Entrada da equipe: '+event.staff_entry:'',
  event.access_instructions?'ℹ️ Orientações: '+event.access_instructions:'',
+ (String(person.staff_roles?.name||'').toLowerCase().includes('caixa')?'💵 Atenção: todos os caixas também trabalharão com dinheiro. Se você tiver uma pochete, leve-a, pois ajuda bastante.':''),
  individual_amount>0?'💰 Valor combinado: '+brl(individual_amount):'',
+ paymentDeadlineMessage(event),
  '',
- 'Por favor, responda esta mensagem confirmando sua disponibilidade.',
+ 'Por favor, confirme respondendo:',
+ '✅ ACEITO — se confirma sua participação.',
+ '❌ NÃO ACEITO — se não poderá participar.',
  'JS Eventos & Staffs'
  ].filter(Boolean);
  const whatsapp_message=lines.join('\n');
@@ -829,6 +833,13 @@ async function createConvocation(){
   if(checkError)throw checkError;
   if(existing&&existing.status!=='cancelled'){alert('Este colaborador já está convocado para este evento.');return;}
   if(existing){const {error:updateError}=await db.from('convocations').update({individual_amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()}).eq('id',existing.id);if(updateError)throw updateError;}else{const {error:insertError}=await db.from('convocations').insert({event_id,staff_id,individual_amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()});if(insertError)throw insertError;}
+  if(roleSlot?.id){
+   const {data:registered,error:registrationCheckError}=await db.from('event_registrations').select('id').eq('event_role_id',roleSlot.id).eq('staff_id',staff_id).maybeSingle();
+   if(registrationCheckError)throw registrationCheckError;
+   if(!registered){const {error:registrationInsertError}=await db.from('event_registrations').insert({event_role_id:roleSlot.id,staff_id});if(registrationInsertError)throw registrationInsertError;}
+  }else{
+   console.warn('Convocação salva, mas não foi encontrada uma função/vaga do colaborador neste evento para incluí-lo na lista de inscritos.');
+  }
   document.getElementById('convAmount').value='';
   await loadConvocations();
   if(waWindow){waWindow.location.href=whatsappUrl;}else{alert('Convocação salva. O navegador bloqueou a abertura automática do WhatsApp; use o botão Abrir WhatsApp na lista.');}
