@@ -444,14 +444,11 @@ async function renderEventRegistrations(){
 }
 
 function paymentDeadlineMessage(event){
- if(!event?.payment_deadline)return '💳 Prazo para pagamento: a combinar';
- const deadline=new Date(event.payment_deadline+'T12:00:00');
- const deadlineLabel=deadline.toLocaleDateString('pt-BR');
- if(!event.event_date)return '💳 Prazo para pagamento: até '+deadlineLabel;
- const start=new Date(event.event_date+'T00:00:00Z');
- const end=new Date(event.payment_deadline+'T00:00:00Z');
- const days=Math.max(0,Math.round((end-start)/86400000));
- return '💳 Pagamento: em até '+days+' dia(s) após o evento (até '+deadlineLabel+')';
+ if(!event?.event_date)return '💳 Prazo para pagamento: até 10 dias corridos após o evento';
+ const eventDate=new Date(event.event_date+'T12:00:00');
+ const deadline=new Date(eventDate);
+ deadline.setDate(deadline.getDate()+10);
+ return '💳 Pagamento: em até 10 dias corridos após o evento (até '+deadline.toLocaleDateString('pt-BR')+')';
 }
 function openApplicationWhatsApp(registrationId){
  const registration=eventRegistrations.find(x=>x.id===registrationId);
