@@ -523,7 +523,9 @@ async function inviteEventRegistration(registrationId){
  'JS Eventos & Staffs'
  ].filter(Boolean);
  const whatsapp_message=lines.join('\n');
- const wa=window.open('about:blank','_blank');
+ const fullPhone=phone.startsWith('55')?phone:'55'+phone;
+ const whatsappUrl='https://wa.me/'+fullPhone+'?text='+encodeURIComponent(whatsapp_message);
+ const wa=window.open(whatsappUrl,'_blank');
  try{
   const {data:existing,error:checkError}=await db.from('convocations').select('id,status').eq('event_id',event.id).eq('staff_id',person.id).maybeSingle();
   if(checkError)throw checkError;
@@ -540,9 +542,7 @@ async function inviteEventRegistration(registrationId){
    const {error}=await db.from('convocations').insert(payload);
    if(error)throw error;
   }
-  const url='https://api.whatsapp.com/send?phone=55'+phone+'&text='+encodeURIComponent(whatsapp_message);
-  if(wa)wa.location.href=url;
-  else alert('Convocação salva! O navegador bloqueou a abertura do WhatsApp. Acesse o Financeiro para abrir a mensagem.');
+  if(!wa)alert('Convocação registrada, mas o navegador bloqueou a abertura do WhatsApp. Permita pop-ups para este site e tente novamente.');
   await loadFinance();
  }catch(err){
   if(wa)wa.close();
