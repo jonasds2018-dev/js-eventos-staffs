@@ -256,7 +256,7 @@ td{background:#121a32;color:#e9edff}
  <section id="staffTab" class="card"><div class="itemhead"><h2>Colaboradores</h2><input id="staffSearch" placeholder="Buscar nome ou CPF" oninput="renderStaff()" style="max-width:260px"></div><div id="staffList"></div><div id="editStaffPanel" class="card hidden" style="margin-top:16px;border-color:#35e0c1"><div class="itemhead"><h2>Editar candidato</h2><button type="button" class="secondary" onclick="closeEditStaff()">Fechar</button></div><input type="hidden" id="editStaffId"><div class="grid"><div><label>Nome completo *</label><input id="editStaffName" maxlength="140"></div><div><label>RG *</label><input id="editStaffRg" maxlength="30"></div><div><label>CPF *</label><input id="editStaffCpf" inputmode="numeric" maxlength="14"></div><div><label>WhatsApp com DDD *</label><input id="editStaffPhone" inputmode="tel" maxlength="20"></div><div><label>Chave Pix *</label><input id="editStaffPix" maxlength="160"></div><div><label>Banco do Pix *</label><input id="editStaffBank" maxlength="100"></div><div><label>Função desejada *</label><select id="editStaffRole"></select></div><div><label>Aceita contrato intermitente?</label><select id="editStaffIntermittent"><option value="true">Sim</option><option value="false">Não</option></select></div><div><label>CTPS</label><input id="editStaffCtps" maxlength="30"></div><div><label>PIS</label><input id="editStaffPis" maxlength="20"></div></div><label>Observações</label><textarea id="editStaffNotes"></textarea><div class="actions"><button type="button" id="saveStaffEditBtn" onclick="saveStaffEdit()">Salvar alterações</button><button type="button" class="secondary" onclick="closeEditStaff()">Cancelar</button></div><p id="editStaffMsg" role="status"></p></div></section>
  <section id="convocationsTab" class="card hidden"><h2>Convocações</h2><p class="muted">Escolha um evento e selecione qualquer colaborador já cadastrado. A convocação oficial é feita por aqui.</p><label>Evento</label><select id="convocationEvent" onchange="loadConvocations()"><option value="">Selecione um evento</option></select><div class="notice">A candidatura não garante vaga. A participação só fica confirmada após sua convocação oficial.</div><div class="grid"><div><label>Colaborador</label><select id="convStaff" onchange="updateConvAmountForStaff()"><option value="">Selecione um colaborador</option></select></div><div><label>Valor combinado (R$)</label><input id="convAmount" type="number" min="0" step="0.01" placeholder="Ex.: 160,00"></div><div class="actions" style="align-items:end"><button type="button" onclick="createConvocation()">Convocar + WhatsApp</button></div></div><div class="actions"><button type="button" class="secondary" onclick="exportExcel()">Baixar Excel dos convocados</button></div><div id="convocationList"></div></section>
 <section id="eventsTab" class="card hidden"><h2>Novo evento</h2><div class="grid"><div><label>Nome do evento *</label><input id="evName"></div><div><label>Data (obrigatória para abrir as vagas)</label><input id="evDate" type="date"></div><div><label>Chegada da equipe</label><input id="evArrival" type="time"></div><div><label>Início</label><input id="evStart" type="time"></div><div><label>Encerramento</label><input id="evEnd" type="time"></div><div><label>Prazo de pagamento</label><input id="evDeadline" type="date"></div><div><label>Total de vagas do evento *</label><input id="evTotalVacancies" type="number" min="0" value="0" placeholder="Ex.: 20"></div><div style="grid-column:1/-1"><label>Distribuição das vagas por função</label><p class="muted">Informe quantas vagas do total serão destinadas a cada função. A soma não pode ultrapassar o total do evento.</p><div id="eventRoleSlots"></div><div class="actions"><button type="button" class="secondary" onclick="addEventRoleSlot()">＋ Adicionar outra função</button></div><p id="eventVacancyBalance" class="notice">Defina o total e distribua as vagas por função.</p></div><div><label>Status de divulgação</label><select id="evStatus"><option value="coming_soon">Em breve — vagas ainda não abertas</option><option value="open">Vagas abertas</option></select></div><div><label>Contrato intermitente neste evento?</label><select id="evIntermittent"><option value="false">Não exige contrato intermitente</option><option value="true">Exige contrato intermitente</option></select></div><div><label>Local do evento</label><input id="evVenue" placeholder="Ex.: Estádio Couto Pereira"></div><div><label>Endereço completo</label><input id="evAddress" placeholder="Rua, número, bairro, cidade"></div><div><label>Entrada da equipe</label><input id="evEntry" placeholder="Ex.: Portão D, pela Rua..."></div></div><label>Orientações de acesso / ponto de encontro</label><textarea id="evAccess" placeholder="Ex.: Fazer credenciamento na entrada de funcionários e encontrar a coordenação na arquibancada."></textarea><label>Observações</label><textarea id="evNotes"></textarea><div class="actions"><button id="createEventBtn" type="button">Cadastrar evento</button><button id="cancelEventEditBtn" class="secondary hidden" type="button" onclick="resetEventForm()">Cancelar edição</button></div><div id="eventMsg" class="notice" role="status" aria-live="polite"></div><hr style="border-color:var(--line);margin:20px 0"><h2>Eventos cadastrados</h2><div id="eventList"></div></section>
- <section id="applicationsTab" class="card hidden"><h2>Inscrições por evento</h2><p class="muted">Veja quantas pessoas fizeram o cadastro inicial para cada evento, mesmo que ainda estejam aguardando sua aprovação.</p><div id="eventRegistrationCounts" class="grid"></div><hr style="border-color:var(--line);margin:20px 0"><h2>Lista de pessoas inscritas</h2><div id="registrationSummary" class="statgrid"></div><label>Filtrar pessoas por evento</label><select id="registrationEventFilter" onchange="renderEventRegistrations()"><option value="">Todos os eventos</option></select><div id="eventRegistrationList"></div></section>
+ <section id="applicationsTab" class="card hidden"><h2>Inscrições por evento</h2><p class="muted">Veja quantas pessoas fizeram o cadastro inicial para cada evento, mesmo que ainda estejam aguardando sua aprovação.</p><div id="eventRegistrationCounts" class="grid"></div><hr style="border-color:var(--line);margin:20px 0"><h2>Lista de pessoas inscritas</h2><div id="registrationSummary" class="statgrid"></div><label>Filtrar pessoas por evento</label><select id="registrationEventFilter" onchange="renderEventRegistrations()"><option value="">Todos os eventos</option></select><div class="actions"><button type="button" id="exportRegistrationsExcelBtn" class="secondary" onclick="exportRegistrationsExcel()">📥 Baixar planilha dos inscritos</button></div><div id="eventRegistrationList"></div></section>
  <section id="financeTab" class="card hidden"><h2>Financeiro</h2><p class="muted">Acompanhamento de valores previstos, pagamentos realizados e pendências.</p><label>Selecione o evento</label><select id="financeEvent" onchange="loadFinance()"></select><div id="financeSummary" class="notice">Selecione um evento para consultar.</div><section class="item" style="margin-top:18px"><h2>📊 Balanço mensal e anual</h2><p class="muted">Veja quanto foi efetivamente pago e quantas pessoas receberam em cada mês, considerando todos os eventos.</p><label for="balanceYear">Ano</label><select id="balanceYear" onchange="renderPeriodBalance()"></select><div id="periodBalanceSummary" class="grid" style="margin-top:12px"></div><div id="periodBalanceMonths" style="margin-top:14px"></div></section><div id="financeList"></div></section>
  <section id="rolesTab" class="card hidden"><h2>Funções disponíveis</h2><div class="grid"><div><label>Nova função</label><input id="newRole" placeholder="Ex.: Auxiliar de bar"></div><div class="actions" style="align-items:end"><button onclick="createRole()">Adicionar função</button></div></div><div id="roleList"></div></section>
 </section>
@@ -460,6 +460,64 @@ async function renderEventRegistrations(){
  host.innerHTML=cards.join('');
 }
 
+async function exportRegistrationsExcel(){
+ const selected=document.getElementById('registrationEventFilter')?.value||'';
+ const rows=eventRegistrations.filter(x=>!selected||x.event_roles?.events?.id===selected);
+ if(!rows.length){alert('Não há pessoas inscritas para exportar neste filtro.');return;}
+ const button=document.getElementById('exportRegistrationsExcelBtn');
+ if(button?.dataset.exporting==='1')return;
+ if(button){button.disabled=true;button.dataset.exporting='1';button.dataset.oldText=button.textContent;button.textContent='Preparando planilha...';}
+ try{
+  if(typeof ExcelJS==='undefined')throw new Error('A biblioteca do Excel não carregou. Atualize a página e tente novamente.');
+  const wb=new ExcelJS.Workbook();wb.creator='JS Eventos & Staffs';wb.created=new Date();
+  const ws=wb.addWorksheet('Pessoas inscritas');
+  ws.columns=[
+   {header:'Foto',key:'foto',width:12},{header:'Nome completo',key:'nome',width:34},
+   {header:'Evento',key:'evento',width:30},{header:'Função',key:'funcao',width:22},
+   {header:'RG',key:'rg',width:18},{header:'CPF',key:'cpf',width:18},
+   {header:'Telefone / WhatsApp',key:'telefone',width:22},
+   {header:'CTPS',key:'ctps',width:20},{header:'PIS',key:'pis',width:20},
+   {header:'Chave Pix',key:'pix',width:28},{header:'Banco do Pix',key:'banco',width:22},
+   {header:'Origem',key:'origem',width:25}
+  ];
+  ws.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
+  ws.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF26364A'}};
+  ws.views=[{state:'frozen',ySplit:1}];
+  for(const x of rows){
+   const p=x.staff||{},ev=x.event_roles?.events||{};
+   const row=ws.addRow({foto:'',nome:p.full_name||'',evento:ev.name||'',
+    funcao:x.event_roles?.staff_roles?.name||'',rg:p.rg||'',cpf:p.cpf||'',
+    telefone:p.phone||'',ctps:p.ctps||'',pis:p.pis||'',pix:p.pix_key||'',
+    banco:p.pix_bank||'',origem:x.source==='convocation'?'Convocado diretamente':'Inscrição recebida'});
+   row.height=48;row.alignment={vertical:'middle',wrapText:true};
+   if(p.photo_path){
+    try{
+     const signed=await Promise.race([
+      db.storage.from('staff-private').createSignedUrl(p.photo_path,300),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tempo limite ao gerar link da foto')),8000))
+     ]);
+     if(signed.error)throw signed.error;
+     const photoUrl=signed.data?.signedUrl;if(!photoUrl)throw new Error('Foto indisponível');
+     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+     let response;try{response=await fetch(photoUrl,{signal:controller.signal});}finally{clearTimeout(timer);}
+     if(!response.ok)throw new Error('Falha ao baixar foto');
+     const blob=await response.blob(),mime=blob.type==='image/png'?'image/png':'image/jpeg';
+     const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
+     for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+     const imageId=wb.addImage({base64:'data:'+mime+';base64,'+btoa(binary),extension:mime==='image/png'?'png':'jpeg'});
+     ws.addImage(imageId,{tl:{col:0.18,row:row.number-0.82},ext:{width:42,height:42}});
+    }catch(photoError){console.warn('Foto não incluída para '+(p.full_name||'inscrito'),photoError);}
+   }
+  }
+  ws.autoFilter={from:{row:1,column:1},to:{row:1,column:ws.columns.length}};
+  const buffer=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='JS-Eventos-Pessoas-Inscritas.xlsx';
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ }catch(err){console.error(err);alert('Não foi possível gerar o Excel: '+(err?.message||err));}
+ finally{if(button){button.disabled=false;button.textContent=button.dataset.oldText||'📥 Baixar planilha dos inscritos';delete button.dataset.oldText;delete button.dataset.exporting;}}
+}
 function paymentDeadlineMessage(event){
  if(!event?.event_date)return '💳 Prazo para pagamento: até 10 dias corridos após o evento';
  const eventDate=new Date(event.event_date+'T12:00:00');
