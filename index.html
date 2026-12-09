@@ -813,7 +813,8 @@ async function createConvocation(){
  'JS Eventos & Staffs'
  ].filter(Boolean);
  const whatsapp_message=lines.join('\n');
- const whatsappUrl='whatsapp://send?phone=55'+phone+'&text='+encodeURIComponent(whatsapp_message);
+ const whatsappUrl='https://wa.me/55'+phone+'?text='+encodeURIComponent(whatsapp_message);
+ const waWindow=window.open('about:blank','_blank');
  try{
   const {data:existing,error:checkError}=await db.from('convocations').select('id,status').eq('event_id',event_id).eq('staff_id',staff_id).maybeSingle();
   if(checkError)throw checkError;
@@ -821,9 +822,9 @@ async function createConvocation(){
   if(existing){const {error:updateError}=await db.from('convocations').update({individual_amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()}).eq('id',existing.id);if(updateError)throw updateError;}else{const {error:insertError}=await db.from('convocations').insert({event_id,staff_id,individual_amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()});if(insertError)throw insertError;}
   document.getElementById('convAmount').value='';
   await loadConvocations();
-  // Abre o esquema nativo do WhatsApp no próprio navegador, sem criar aba em branco.
-  alert('Convocação salva! O colaborador já aparece na lista abaixo. Toque em Abrir WhatsApp ao lado do nome para abrir a mensagem pronta.');
+  if(waWindow){waWindow.location.href=whatsappUrl;}else{alert('Convocação salva. O navegador bloqueou a abertura automática do WhatsApp; use o botão Abrir WhatsApp na lista.');}
  }catch(err){
+  if(waWindow)waWindow.close();
   alert('Não foi possível salvar a convocação: '+(err.message||String(err)));
  }
 }
