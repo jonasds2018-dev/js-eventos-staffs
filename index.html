@@ -874,26 +874,21 @@ async function exportExcel(){
    const wb=new ExcelJS.Workbook();wb.creator='JS Eventos & Staffs';wb.created=new Date();
    const ws=wb.addWorksheet('Dados dos convocados');
    ws.columns=[
-    {header:'Foto',key:'foto',width:12},{header:'Nome completo',key:'nome',width:32},
-    {header:'Evento',key:'evento',width:28},{header:'Data do evento',key:'dataEvento',width:16},
+    {header:'Foto',key:'foto',width:12},{header:'Nome completo',key:'nome',width:34},
     {header:'RG',key:'rg',width:18},{header:'CPF',key:'cpf',width:18},
-    {header:'Telefone / WhatsApp',key:'telefone',width:22},{header:'Função desejada',key:'funcao',width:22},
-    {header:'Aceita contrato intermitente',key:'intermitente',width:24},{header:'CTPS',key:'ctps',width:20},
-    {header:'PIS',key:'pis',width:20},{header:'Chave Pix',key:'pix',width:28},
-    {header:'Banco do Pix',key:'banco',width:22},{header:'Observações',key:'observacoes',width:34},
-    {header:'Consentimento LGPD',key:'lgpd',width:20},{header:'Data do consentimento',key:'dataLgpd',width:24},
-    {header:'Data do cadastro',key:'dataCadastro',width:22},{header:'Caminho da foto',key:'fotoArquivo',width:38}
+    {header:'Telefone / WhatsApp',key:'telefone',width:22},{header:'Função',key:'funcao',width:22},
+    {header:'CTPS',key:'ctps',width:20},{header:'PIS',key:'pis',width:20},
+    {header:'Chave Pix',key:'pix',width:28},{header:'Banco do Pix',key:'banco',width:22},
+    {header:'Observações',key:'observacoes',width:34}
    ];
    ws.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
    ws.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF26364A'}};
    ws.views=[{state:'frozen',ySplit:1}];
    for(const r of rows){
     const p=r.staff||{};
-    const row=ws.addRow({foto:'',nome:p.full_name||'',evento:r.event?.name||'',dataEvento:r.event?.event_date||'',
-     rg:p.rg||'',cpf:p.cpf||'',telefone:p.phone||'',funcao:p.staff_roles?.name||'',
-     intermitente:p.accepts_intermittent===true?'Sim':p.accepts_intermittent===false?'Não':'',
-     ctps:p.ctps||'',pis:p.pis||'',pix:p.pix_key||'',banco:p.pix_bank||'',observacoes:p.notes||'',
-     lgpd:p.lgpd_consent?'Sim':'Não',dataLgpd:p.lgpd_consent_at||'',dataCadastro:p.created_at||'',fotoArquivo:p.photo_path||''});
+    const row=ws.addRow({foto:'',nome:p.full_name||'',rg:p.rg||'',cpf:p.cpf||'',
+     telefone:p.phone||'',funcao:p.staff_roles?.name||'',ctps:p.ctps||'',pis:p.pis||'',
+     pix:p.pix_key||'',banco:p.pix_bank||'',observacoes:p.notes||''});
     row.height=48;row.alignment={vertical:'middle',wrapText:true};
     if(p.photo_path){
      try{
