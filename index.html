@@ -879,7 +879,6 @@ async function exportExcel(){
     {header:'Telefone / WhatsApp',key:'telefone',width:22},{header:'Função',key:'funcao',width:22},
     {header:'CTPS',key:'ctps',width:20},{header:'PIS',key:'pis',width:20},
     {header:'Chave Pix',key:'pix',width:28},{header:'Banco do Pix',key:'banco',width:22},
-    {header:'Observações',key:'observacoes',width:34}
    ];
    ws.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
    ws.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF26364A'}};
@@ -888,7 +887,7 @@ async function exportExcel(){
     const p=r.staff||{};
     const row=ws.addRow({foto:'',nome:p.full_name||'',rg:p.rg||'',cpf:p.cpf||'',
      telefone:p.phone||'',funcao:p.staff_roles?.name||'',ctps:p.ctps||'',pis:p.pis||'',
-     pix:p.pix_key||'',banco:p.pix_bank||'',observacoes:p.notes||''});
+     pix:p.pix_key||'',banco:p.pix_bank||''});
     row.height=48;row.alignment={vertical:'middle',wrapText:true};
     if(p.photo_path){
      try{
