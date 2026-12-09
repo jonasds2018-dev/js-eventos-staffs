@@ -866,9 +866,11 @@ async function saveConvStatus(id){const status=document.getElementById('status-'
 async function exportExcel(){
   const rows=financeRows.filter(r=>r.status!=='cancelled'&&r.staff);
   if(!rows.length){alert('Não há pessoas convocadas para exportar neste evento.');return;}
-  const button=[...document.querySelectorAll('button')].find(b=>/excel|baixar/i.test(b.textContent||''));
-  if(button){button.disabled=true;button.dataset.oldText=button.textContent;button.textContent='Preparando planilha...';}
+  const button=[...document.querySelectorAll('#convocationsTab button')].find(b=>/excel|baixar/i.test(b.textContent||''));
+  if(button?.dataset.exporting==='1')return;
+  if(button){button.disabled=true;button.dataset.exporting='1';button.dataset.oldText=button.textContent;button.textContent='Preparando planilha...';}
   try{
+   if(typeof ExcelJS==='undefined')throw new Error('A biblioteca do Excel não carregou. Atualize a página e tente novamente.');
    const wb=new ExcelJS.Workbook();wb.creator='JS Eventos & Staffs';wb.created=new Date();
    const ws=wb.addWorksheet('Dados dos convocados');
    ws.columns=[
@@ -895,9 +897,17 @@ async function exportExcel(){
     row.height=48;row.alignment={vertical:'middle',wrapText:true};
     if(p.photo_path){
      try{
-      const signed=await db.storage.from('staff-private').createSignedUrl(p.photo_path,300);
-      const url=signed.data?.signedUrl;if(!url)throw new Error(signed.error?.message||'Foto indisponível');
-      const response=await fetch(url);if(!response.ok)throw new Error('Falha ao baixar foto');
+      const signedResult=await Promise.race([
+       db.storage.from('staff-private').createSignedUrl(p.photo_path,300),
+       new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tempo limite ao gerar link da foto')),8000))
+      ]);
+      if(signedResult.error)throw signedResult.error;
+      const photoUrl=signedResult.data?.signedUrl;if(!photoUrl)throw new Error('Foto indisponível');
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),8000);
+      let response;
+      try{response=await fetch(photoUrl,{signal:controller.signal});}finally{clearTimeout(timer);}
+      if(!response.ok)throw new Error('Falha ao baixar foto');
       const blob=await response.blob();const mime=blob.type==='image/png'?'image/png':'image/jpeg';
       const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
       for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
@@ -911,9 +921,9 @@ async function exportExcel(){
    const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
    const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;
    link.download='JS-Eventos-Dados-dos-Convocados.xlsx';document.body.appendChild(link);link.click();link.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),1500);
+   setTimeout(()=>URL.revokeObjectURL(url),5000);
   }catch(err){console.error(err);alert('Não foi possível gerar o Excel: '+(err?.message||err));}
-  finally{if(button){button.disabled=false;button.textContent=button.dataset.oldText||'Baixar Excel';delete button.dataset.oldText;}}
+  finally{if(button){button.disabled=false;button.textContent=button.dataset.oldText||'Baixar Excel';delete button.dataset.oldText;delete button.dataset.exporting;}}
  }
  document.getElementById('intermittent').addEventListener('change',e=>{const box=document.getElementById('intermittentFields');box.classList.toggle('hidden',e.target.value!=='true');box.querySelectorAll('input').forEach(i=>i.required=e.target.value==='true');});
 (async()=>{try{await loadRoles();await loadPublicVacancies();}catch(e){console.warn(e);}const {data}=await db.auth.getSession();if(data.session){const {data:u}=await db.auth.getUser();if(u.user?.email?.toLowerCase()==='jonasds2018@gmail.com')await claimAdmin();}})();
