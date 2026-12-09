@@ -842,6 +842,7 @@ async function createConvocation(){
   }
   document.getElementById('convAmount').value='';
   await loadConvocations();
+  await loadEventRegistrations();
   if(waWindow){waWindow.location.href=whatsappUrl;}else{alert('Convocação salva. O navegador bloqueou a abertura automática do WhatsApp; use o botão Abrir WhatsApp na lista.');}
  }catch(err){
   if(waWindow)waWindow.close();
