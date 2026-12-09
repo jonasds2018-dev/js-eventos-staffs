@@ -876,7 +876,7 @@ async function exportExcel(){
    ws.columns=[
     {header:'Foto',key:'foto',width:12},{header:'Nome completo',key:'nome',width:34},
     {header:'RG',key:'rg',width:18},{header:'CPF',key:'cpf',width:18},
-    {header:'Telefone / WhatsApp',key:'telefone',width:22},{header:'Função',key:'funcao',width:22},
+    {header:'Telefone / WhatsApp',key:'telefone',width:22},
     {header:'CTPS',key:'ctps',width:20},{header:'PIS',key:'pis',width:20},
     {header:'Chave Pix',key:'pix',width:28},{header:'Banco do Pix',key:'banco',width:22},
    ];
@@ -886,7 +886,7 @@ async function exportExcel(){
    for(const r of rows){
     const p=r.staff||{};
     const row=ws.addRow({foto:'',nome:p.full_name||'',rg:p.rg||'',cpf:p.cpf||'',
-     telefone:p.phone||'',funcao:p.staff_roles?.name||'',ctps:p.ctps||'',pis:p.pis||'',
+     telefone:p.phone||'',ctps:p.ctps||'',pis:p.pis||'',
      pix:p.pix_key||'',banco:p.pix_bank||''});
     row.height=48;row.alignment={vertical:'middle',wrapText:true};
     if(p.photo_path){
