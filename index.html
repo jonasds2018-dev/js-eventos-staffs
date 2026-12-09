@@ -799,6 +799,7 @@ async function createConvocation(){
  if(!event_id||!staff_id||individual_amount<0){alert('Selecione o evento e o colaborador. Confira o valor combinado.');return;}
  const event=events.find(e=>e.id===event_id);
  if(!person||!event||person.excluded_at){alert('Este colaborador não está disponível para convocação. Atualize a lista e selecione outra pessoa.');return;}
+ if(!roleSlot){alert('Este evento não tem vaga cadastrada para a função deste colaborador ('+(person.staff_roles?.name||'função não identificada')+'). Cadastre essa função no evento antes de convocar, para que a inscrição e as vagas sejam contabilizadas corretamente.');return;}
  let phone=String(person.phone||'').replace(/\D/g,'');
  if(phone.startsWith('55')&&(phone.length===12||phone.length===13))phone=phone.slice(2);
  if(phone.length<10){alert('Este colaborador não tem um WhatsApp válido cadastrado. Corrija o telefone no cadastro antes de convocar.');return;}
@@ -827,23 +828,23 @@ async function createConvocation(){
  ].filter(Boolean);
  const whatsapp_message=lines.join('\n');
  const whatsappUrl='https://wa.me/55'+phone+'?text='+encodeURIComponent(whatsapp_message);
- const waWindow=window.open('about:blank','_blank');
+ const waWindow=window.open(whatsappUrl,'_blank');
  try{
   const {data:existing,error:checkError}=await db.from('convocations').select('id,status').eq('event_id',event_id).eq('staff_id',staff_id).maybeSingle();
   if(checkError)throw checkError;
   if(existing&&existing.status!=='cancelled'){alert('Este colaborador já está convocado para este evento.');return;}
-  if(existing){const {error:updateError}=await db.from('convocations').update({individual_amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()}).eq('id',existing.id);if(updateError)throw updateError;}else{const {error:insertError}=await db.from('convocations').insert({event_id,staff_id,individual_amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()});if(insertError)throw insertError;}
-  if(roleSlot?.id){
-   const {data:registered,error:registrationCheckError}=await db.from('event_registrations').select('id').eq('event_role_id',roleSlot.id).eq('staff_id',staff_id).maybeSingle();
-   if(registrationCheckError)throw registrationCheckError;
-   if(!registered){const {error:registrationInsertError}=await db.from('event_registrations').insert({event_role_id:roleSlot.id,staff_id});if(registrationInsertError)throw registrationInsertError;}
-  }else{
-   console.warn('Convocação salva, mas não foi encontrada uma função/vaga do colaborador neste evento para incluí-lo na lista de inscritos.');
-  }
+  if(existing){const {error:updateError}=await db.from('convocations').update({event_role_id:roleSlot.id,individual_amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()}).eq('id',existing.id);if(updateError)throw updateError;}else{const {error:insertError}=await db.from('convocations').insert({event_id,staff_id,event_role_id:roleSlot.id,individual_amount,status:'invited',whatsapp_message,invited_at:new Date().toISOString()});if(insertError)throw insertError;}
+  const {data:registered,error:registrationCheckError}=await db.from('event_registrations').select('id').eq('event_role_id',roleSlot.id).eq('staff_id',staff_id).maybeSingle();
+  if(registrationCheckError)throw registrationCheckError;
+  if(!registered){const {error:registrationInsertError}=await db.from('event_registrations').insert({event_role_id:roleSlot.id,staff_id});if(registrationInsertError)throw registrationInsertError;}
+  const {data:application,error:applicationCheckError}=await db.from('event_applications').select('id,status').eq('event_role_id',roleSlot.id).eq('staff_id',staff_id).maybeSingle();
+  if(applicationCheckError)throw applicationCheckError;
+  if(!application){const {error:applicationInsertError}=await db.from('event_applications').insert({event_role_id:roleSlot.id,staff_id,status:'accepted'});if(applicationInsertError)throw applicationInsertError;}
+  else if(application.status==='rejected'||application.status==='withdrawn'){const {error:applicationUpdateError}=await db.from('event_applications').update({status:'accepted',updated_at:new Date().toISOString()}).eq('id',application.id);if(applicationUpdateError)throw applicationUpdateError;}
   document.getElementById('convAmount').value='';
   await loadConvocations();
   await loadEventRegistrations();
-  if(waWindow){waWindow.location.href=whatsappUrl;}else{alert('Convocação salva. O navegador bloqueou a abertura automática do WhatsApp; use o botão Abrir WhatsApp na lista.');}
+  if(!waWindow){alert('Convocação e inscrição registradas. O navegador bloqueou o WhatsApp; permita pop-ups ou use o botão Abrir WhatsApp na lista de convocados.');}
  }catch(err){
   if(waWindow)waWindow.close();
   alert('Não foi possível salvar a convocação: '+(err.message||String(err)));
