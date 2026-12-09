@@ -760,7 +760,14 @@ async function loadConvocations(){
  const eventSelect=document.getElementById('convocationEvent');
  const current=eventSelect.value;
  eventSelect.innerHTML='<option value="">Selecione um evento</option>'+events.map(e=>'<option value="'+e.id+'">'+esc(e.name)+' · '+(e.event_date||'Data a definir')+'</option>').join('');
- eventSelect.value=events.some(e=>e.id===current)?current:(events[0]?.id||'');
+ let preferred=current;
+ if(!events.some(e=>e.id===preferred)){
+  try{
+   const {data:recent}=await db.from('convocations').select('event_id').neq('status','cancelled').order('created_at',{ascending:false}).limit(1);
+   preferred=recent?.[0]?.event_id||'';
+  }catch(err){console.warn('Não foi possível identificar o evento com convocação mais recente',err);}
+ }
+ eventSelect.value=events.some(e=>e.id===preferred)?preferred:(events[0]?.id||'');
  const staffSelect=document.getElementById('convStaff');
  staffSelect.innerHTML='<option value="">Selecione um colaborador</option>'+staff.filter(s=>!s.excluded_at).map(s=>'<option value="'+s.id+'">'+esc(s.full_name)+' · '+esc(s.staff_roles?.name||'')+'</option>').join('');
  const financeEvent=document.getElementById('financeEvent');
