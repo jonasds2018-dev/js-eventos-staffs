@@ -512,6 +512,7 @@ async function inviteEventRegistration(registrationId){
  event.access_instructions?'ℹ️ Orientações: '+event.access_instructions:'',
  amount>0?'💰 Valor combinado: '+brl(amount):'💰 Valor: a combinar',
  event.requires_intermittent?'📄 Este evento exige contrato intermitente.':'📄 Este evento não exige contrato intermitente.',
+ paymentDeadlineMessage(event),
  '',
  'Por favor, confirme respondendo:',
  '✅ ACEITO — se confirma sua participação.',
