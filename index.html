@@ -747,7 +747,7 @@ async function loadFinance(){
  document.getElementById('convStaff').innerHTML='<option value="">Selecione colaborador aprovado</option>'+staff.filter(s=>s.status==='approved'&&!s.excluded_at).map(s=>'<option value="'+s.id+'">'+esc(s.full_name)+' · '+esc(s.staff_roles?.name||'')+'</option>').join('');
  if(!id){financeRows=[];document.getElementById('financeList').innerHTML='';document.getElementById('financeSummary').textContent='Selecione um evento para consultar.';return;}
  updateConvAmountForStaff();
- const {data,error}=await db.from('convocations').select('id,status,individual_amount,whatsapp_message,event:events!convocations_event_id_fkey(name,event_date),staff:staff!convocations_staff_id_fkey(full_name,phone,pix_key,pix_bank,role_id,staff_roles:staff_roles!staff_role_id_fkey(name)),payments:payments!payments_convocation_id_fkey(id,amount_paid,status,paid_at)').eq('event_id',id);
+ const {data,error}=await db.from('convocations').select('id,status,individual_amount,whatsapp_message,event:events!convocations_event_id_fkey(name,event_date),staff:staff!convocations_staff_id_fkey(full_name,rg,cpf,phone,pix_key,pix_bank,role_id,accepts_intermittent,ctps,pis,notes,photo_path,lgpd_consent,lgpd_consent_at,created_at,staff_roles:staff_roles!staff_role_id_fkey(name)),payments:payments!payments_convocation_id_fkey(id,amount_paid,status,paid_at)').eq('event_id',id);
  if(error){document.getElementById('financeSummary').textContent='Erro ao carregar convocações: '+error.message;document.getElementById('financeList').innerHTML='<p class="error">Não foi possível carregar a lista. Atualize a página ou tente novamente.</p>';return;}
  financeRows=data||[];
  const activeFinanceRows=financeRows.filter(r=>r.status!=='cancelled');
@@ -817,7 +817,42 @@ function updateConvAmountForStaff(){const eventId=document.getElementById('finan
 function openPaymentWhatsApp(id){const row=financeRows.find(r=>r.id===id);if(!row){alert('Pagamento não encontrado. Atualize a lista.');return;}let phone=String(row.staff?.phone||'').replace(/\D/g,'');if(phone.startsWith('55')&&(phone.length===12||phone.length===13))phone=phone.slice(2);if(phone.length<10){alert('Telefone do colaborador inválido. Corrija o cadastro.');return;}const paidAt=paymentList(row)[0]?.paid_at;const date=paidAt?new Date(paidAt).toLocaleDateString('pt-BR'):new Date().toLocaleDateString('pt-BR');const message=['Olá, '+(row.staff?.full_name||'')+'! Tudo bem?','Passando para informar que o pagamento referente ao evento '+(row.event?.name||'da JS Eventos & Staffs')+' foi realizado com sucesso.','💰 Valor pago: '+brl(paymentList(row)[0]?.amount_paid||row.individual_amount),'📅 Data do pagamento: '+date,'Agradecemos pelo trabalho e pela parceria!','JS Eventos & Staffs'].join('\n');const url='https://api.whatsapp.com/send?phone=55'+phone+'&text='+encodeURIComponent(message);window.open(url,'_blank','noopener');}
 async function savePayment(convocation_id,amount){const status=document.getElementById('pay-'+convocation_id).value;const {data:old,error:oldError}=await db.from('payments').select('id').eq('convocation_id',convocation_id).maybeSingle();if(oldError){alert('Não foi possível consultar o pagamento: '+oldError.message);return;}const row={convocation_id,amount_paid:status==='paid'?Number(amount):0,status,paid_at:status==='paid'?new Date().toISOString():null};const res=old?.id?await db.from('payments').update(row).eq('id',old.id):await db.from('payments').insert(row);if(res.error){alert(res.error.message);return;}await loadFinance();}
 async function saveConvStatus(id){const status=document.getElementById('status-'+id).value;const {error}=await db.from('convocations').update({status}).eq('id',id);if(error)alert(error.message);else await loadFinance();}
-function exportExcel(){if(!financeRows.length){alert('Não há convocações para exportar.');return;}const data=financeRows.map(r=>({Nome:r.staff?.full_name||'',Telefone:r.staff?.phone||'',Função:r.staff?.staff_roles?.name||'',Status:r.status,Valor:Number(r.individual_amount||0),Pagamento:paymentList(r)[0]?.status||'pending',DataPagamento:paymentList(r)[0]?.paid_at||'',ChavePix:r.staff?.pix_key||'',BancoPix:r.staff?.pix_bank||''}));const ws=XLSX.utils.json_to_sheet(data),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Convocados');XLSX.writeFile(wb,'JS-Eventos-Convocados.xlsx');}
+async function exportExcel(){
+ const rows=financeRows.filter(r=>r.status!=='cancelled'&&r.staff);
+ if(!rows.length){alert('Não há pessoas convocadas para exportar neste evento.');return;}
+ const data=[];
+ for(const r of rows){
+  let photoUrl='';
+  if(r.staff.photo_path){
+   const signed=await db.storage.from('staff-private').createSignedUrl(r.staff.photo_path,604800);
+   photoUrl=!signed.error?(signed.data?.signedUrl||''):'';
+  }
+  data.push({
+   Evento:r.event?.name||'',
+   DataEvento:r.event?.event_date||'',
+   NomeCompleto:r.staff.full_name||'',
+   RG:r.staff.rg||'',
+   CPF:r.staff.cpf||'',
+   TelefoneWhatsApp:r.staff.phone||'',
+   Funcao:r.staff.staff_roles?.name||'',
+   AceitaContratoIntermitente:r.staff.accepts_intermittent===true?'Sim':r.staff.accepts_intermittent===false?'Não':'',
+   CTPS:r.staff.ctps||'',
+   PIS:r.staff.pis||'',
+   ChavePix:r.staff.pix_key||'',
+   BancoPix:r.staff.pix_bank||'',
+   Observacoes:r.staff.notes||'',
+   ConsentimentoLGPD:r.staff.lgpd_consent?'Sim':'Não',
+   DataConsentimentoLGPD:r.staff.lgpd_consent_at||'',
+   DataCadastro:r.staff.created_at||'',
+   FotoRosto:photoUrl||r.staff.photo_path||''
+  });
+ }
+ const ws=XLSX.utils.json_to_sheet(data);
+ ws['!cols']=Object.keys(data[0]).map(k=>({wch:Math.min(32,Math.max(14,k.length+3))}));
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,ws,'Dados dos convocados');
+ XLSX.writeFile(wb,'JS-Eventos-Dados-dos-Convocados.xlsx');
+}
 document.getElementById('intermittent').addEventListener('change',e=>{const box=document.getElementById('intermittentFields');box.classList.toggle('hidden',e.target.value!=='true');box.querySelectorAll('input').forEach(i=>i.required=e.target.value==='true');});
 (async()=>{try{await loadRoles();await loadPublicVacancies();}catch(e){console.warn(e);}const {data}=await db.auth.getSession();if(data.session){const {data:u}=await db.auth.getUser();if(u.user?.email?.toLowerCase()==='jonasds2018@gmail.com')await claimAdmin();}})();
 document.getElementById('createEventBtn').addEventListener('click',()=>{createEvent().catch(err=>{console.error(err);const m=document.getElementById('eventMsg');m.className='error';m.textContent='Falha inesperada ao cadastrar: '+(err?.message||String(err));});});
