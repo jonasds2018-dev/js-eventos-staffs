@@ -253,7 +253,7 @@ td{background:#121a32;color:#e9edff}
 <section id="dashboard" class="hidden">
  <div class="statgrid"><div class="stat">Colaboradores<b id="statStaff">0</b></div><div class="stat">Pendentes de aprovação<b id="statPending">0</b></div><div class="stat">Eventos cadastrados<b id="statEvents">0</b></div><div class="stat">Pagamentos pendentes<b id="statDue">R$ 0,00</b></div></div>
  <div class="tabs"><button class="active" data-tab="staffTab" onclick="tab('staffTab',this)">Colaboradores</button><button data-tab="eventsTab" onclick="tab('eventsTab',this)">Eventos</button><button data-tab="financeTab" onclick="tab('financeTab',this)">Financeiro</button><button data-tab="rolesTab" onclick="tab('rolesTab',this)">Funções</button><button data-tab="applicationsTab" onclick="tab('applicationsTab',this)">Inscrições por evento</button></div>
- <section id="staffTab" class="card"><div class="itemhead"><h2>Colaboradores</h2><input id="staffSearch" placeholder="Buscar nome ou CPF" oninput="renderStaff()" style="max-width:260px"></div><div id="staffList"></div></section>
+ <section id="staffTab" class="card"><div class="itemhead"><h2>Colaboradores</h2><input id="staffSearch" placeholder="Buscar nome ou CPF" oninput="renderStaff()" style="max-width:260px"></div><div id="staffList"></div><div id="editStaffPanel" class="card hidden" style="margin-top:16px;border-color:#35e0c1"><div class="itemhead"><h2>Editar candidato</h2><button type="button" class="secondary" onclick="closeEditStaff()">Fechar</button></div><input type="hidden" id="editStaffId"><div class="grid"><div><label>Nome completo *</label><input id="editStaffName" maxlength="140"></div><div><label>RG *</label><input id="editStaffRg" maxlength="30"></div><div><label>CPF *</label><input id="editStaffCpf" inputmode="numeric" maxlength="14"></div><div><label>WhatsApp com DDD *</label><input id="editStaffPhone" inputmode="tel" maxlength="20"></div><div><label>Chave Pix *</label><input id="editStaffPix" maxlength="160"></div><div><label>Banco do Pix *</label><input id="editStaffBank" maxlength="100"></div><div><label>Função desejada *</label><select id="editStaffRole"></select></div><div><label>Aceita contrato intermitente?</label><select id="editStaffIntermittent"><option value="true">Sim</option><option value="false">Não</option></select></div><div><label>CTPS</label><input id="editStaffCtps" maxlength="30"></div><div><label>PIS</label><input id="editStaffPis" maxlength="20"></div></div><label>Observações</label><textarea id="editStaffNotes"></textarea><div class="actions"><button type="button" id="saveStaffEditBtn" onclick="saveStaffEdit()">Salvar alterações</button><button type="button" class="secondary" onclick="closeEditStaff()">Cancelar</button></div><p id="editStaffMsg" role="status"></p></div></section>
  <section id="eventsTab" class="card hidden"><h2>Novo evento</h2><div class="grid"><div><label>Nome do evento *</label><input id="evName"></div><div><label>Data (obrigatória para abrir as vagas)</label><input id="evDate" type="date"></div><div><label>Chegada da equipe</label><input id="evArrival" type="time"></div><div><label>Início</label><input id="evStart" type="time"></div><div><label>Encerramento</label><input id="evEnd" type="time"></div><div><label>Prazo de pagamento</label><input id="evDeadline" type="date"></div><div><label>Total de vagas do evento *</label><input id="evTotalVacancies" type="number" min="0" value="0" placeholder="Ex.: 20"></div><div style="grid-column:1/-1"><label>Distribuição das vagas por função</label><p class="muted">Informe quantas vagas do total serão destinadas a cada função. A soma não pode ultrapassar o total do evento.</p><div id="eventRoleSlots"></div><div class="actions"><button type="button" class="secondary" onclick="addEventRoleSlot()">＋ Adicionar outra função</button></div><p id="eventVacancyBalance" class="notice">Defina o total e distribua as vagas por função.</p></div><div><label>Status de divulgação</label><select id="evStatus"><option value="coming_soon">Em breve — vagas ainda não abertas</option><option value="open">Vagas abertas</option></select></div><div><label>Contrato intermitente neste evento?</label><select id="evIntermittent"><option value="false">Não exige contrato intermitente</option><option value="true">Exige contrato intermitente</option></select></div><div><label>Local do evento</label><input id="evVenue" placeholder="Ex.: Estádio Couto Pereira"></div><div><label>Endereço completo</label><input id="evAddress" placeholder="Rua, número, bairro, cidade"></div><div><label>Entrada da equipe</label><input id="evEntry" placeholder="Ex.: Portão D, pela Rua..."></div></div><label>Orientações de acesso / ponto de encontro</label><textarea id="evAccess" placeholder="Ex.: Fazer credenciamento na entrada de funcionários e encontrar a coordenação na arquibancada."></textarea><label>Observações</label><textarea id="evNotes"></textarea><div class="actions"><button id="createEventBtn" type="button">Cadastrar evento</button><button id="cancelEventEditBtn" class="secondary hidden" type="button" onclick="resetEventForm()">Cancelar edição</button></div><div id="eventMsg" class="notice" role="status" aria-live="polite"></div><hr style="border-color:var(--line);margin:20px 0"><h2>Eventos cadastrados</h2><div id="eventList"></div></section>
  <section id="applicationsTab" class="card hidden"><h2>Inscrições por evento</h2><p class="muted">Veja quantas pessoas fizeram o cadastro inicial para cada evento, mesmo que ainda estejam aguardando sua aprovação.</p><div id="eventRegistrationCounts" class="grid"></div><hr style="border-color:var(--line);margin:20px 0"><h2>Lista de pessoas inscritas</h2><div id="registrationSummary" class="statgrid"></div><label>Filtrar pessoas por evento</label><select id="registrationEventFilter" onchange="renderEventRegistrations()"><option value="">Todos os eventos</option></select><div id="eventRegistrationList"></div></section>
  <section id="financeTab" class="card hidden"><h2>Convocações e pagamentos</h2><label>Selecione o evento</label><select id="financeEvent" onchange="loadFinance()"></select><div class="notice">Selecione um colaborador aprovado e clique em <b>Convocar + WhatsApp</b>. A convocação será salva no evento e o WhatsApp abrirá com a mensagem pronta para você enviar. Para chamar mais pessoas, repita o processo.</div><div class="grid"><div><label>Colaborador aprovado</label><select id="convStaff" onchange="updateConvAmountForStaff()"></select></div><div><label>Valor combinado (R$)</label><input id="convAmount" type="number" min="0" step="0.01" placeholder="Ex.: 160,00"></div><div class="actions" style="align-items:end"><button onclick="createConvocation()">Convocar + WhatsApp</button></div></div><div class="actions"><button class="secondary" onclick="exportExcel()">Baixar Excel do evento</button></div><div id="financeSummary" class="notice">Selecione um evento para consultar.</div><section class="item" style="margin-top:18px"><h2>📊 Balanço mensal e anual</h2><p class="muted">Veja quanto foi efetivamente pago e quantas pessoas receberam em cada mês, considerando todos os eventos.</p><label for="balanceYear">Ano</label><select id="balanceYear" onchange="renderPeriodBalance()"></select><div id="periodBalanceSummary" class="grid" style="margin-top:12px"></div><div id="periodBalanceMonths" style="margin-top:14px"></div></section><div id="financeList"></div></section>
@@ -310,10 +310,55 @@ function renderStaff(){
     <small>Contrato intermitente: <b>${s.accepts_intermittent?'Sim':'Não'}</b></small>
     ${s.notes?`<div class="notice"><b>Observação:</b> ${esc(s.notes)}</div>`:''}
    </div></div><span class="pill">${statusLabel}</span></div>
-   <div class="actions">${s.status!=='approved'?'<button onclick="setStaffStatus(\''+s.id+'\',\'approved\')">Aprovar cadastro</button>':''}${s.status!=='rejected'?'<button class="danger" onclick="setStaffStatus(\''+s.id+'\',\'rejected\')">Reprovar cadastro</button>':''}<button type="button" class="danger" data-staff-id="${s.id}" onclick="window.excludeStaff(this.dataset.staffId)">Excluir cadastro</button></div>
+   <div class="actions"><button type="button" class="secondary" onclick="openEditStaff('${s.id}')">Editar candidato</button>${s.status!=='approved'?'<button onclick="setStaffStatus(\''+s.id+'\',\'approved\')">Aprovar cadastro</button>':''}${s.status!=='rejected'?'<button class="danger" onclick="setStaffStatus(\''+s.id+'\',\'rejected\')">Reprovar cadastro</button>':''}<button type="button" class="danger" data-staff-id="${s.id}" onclick="window.excludeStaff(this.dataset.staffId)">Excluir cadastro</button></div>
   </div>`;
  }).join('')||'<p class="muted">Nenhum cadastro encontrado.</p>';
 }
+
+function openEditStaff(id){
+ const p=staff.find(x=>x.id===id);if(!p){alert('Candidato não encontrado. Atualize a lista.');return;}
+ document.getElementById('editStaffId').value=p.id;
+ document.getElementById('editStaffName').value=p.full_name||'';
+ document.getElementById('editStaffRg').value=p.rg||'';
+ document.getElementById('editStaffCpf').value=p.cpf||'';
+ document.getElementById('editStaffPhone').value=p.phone||'';
+ document.getElementById('editStaffPix').value=p.pix_key||'';
+ document.getElementById('editStaffBank').value=p.pix_bank||'';
+ document.getElementById('editStaffIntermittent').value=String(!!p.accepts_intermittent);
+ document.getElementById('editStaffCtps').value=p.ctps||'';
+ document.getElementById('editStaffPis').value=p.pis||'';
+ document.getElementById('editStaffNotes').value=p.notes||'';
+ const role=document.getElementById('editStaffRole');
+ role.innerHTML=roles.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');
+ if(p.role_id&&!roles.some(x=>x.id===p.role_id))role.innerHTML+='<option value="'+p.role_id+'">'+esc(p.staff_roles?.name||'Função atual')+'</option>';
+ role.value=p.role_id||'';
+ document.getElementById('editStaffMsg').textContent='';
+ const panel=document.getElementById('editStaffPanel');panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeEditStaff(){document.getElementById('editStaffPanel').classList.add('hidden');}
+async function saveStaffEdit(){
+ const id=document.getElementById('editStaffId').value,p=staff.find(x=>x.id===id),button=document.getElementById('saveStaffEditBtn'),msgBox=document.getElementById('editStaffMsg');
+ if(!p){alert('Candidato não encontrado.');return;}
+ const cpf=document.getElementById('editStaffCpf').value.replace(/\D/g,'');
+ const intermittent=document.getElementById('editStaffIntermittent').value==='true';
+ const row={full_name:document.getElementById('editStaffName').value.trim(),rg:document.getElementById('editStaffRg').value.trim(),cpf,phone:document.getElementById('editStaffPhone').value.replace(/\D/g,''),pix_key:document.getElementById('editStaffPix').value.trim(),pix_bank:document.getElementById('editStaffBank').value.trim(),role_id:document.getElementById('editStaffRole').value,accepts_intermittent:intermittent,ctps:intermittent?document.getElementById('editStaffCtps').value.trim():null,pis:intermittent?document.getElementById('editStaffPis').value.trim():null,notes:document.getElementById('editStaffNotes').value.trim()||null};
+ if(!row.full_name||!row.rg||cpf.length!==11||row.phone.length<10||!row.pix_key||!row.pix_bank||!row.role_id){msgBox.textContent='Confira os campos obrigatórios, CPF (11 números) e telefone com DDD.';msgBox.className='error';return;}
+ if(intermittent&&(!row.ctps||!row.pis)){msgBox.textContent='Para contrato intermitente, informe CTPS e PIS.';msgBox.className='error';return;}
+ if(staff.some(x=>x.id!==id&&String(x.cpf||'').replace(/\D/g,'')===cpf)){msgBox.textContent='Esse CPF já está cadastrado para outra pessoa.';msgBox.className='error';return;}
+ button.disabled=true;button.textContent='Salvando...';
+ try{
+  const {data,error}=await db.from('staff').update(row).eq('id',id).select('id').maybeSingle();
+  if(error)throw error;if(!data?.id)throw new Error('O banco não confirmou a alteração. Confira o acesso de administrador.');
+  const roleName=roles.find(x=>x.id===row.role_id)?.name||p.staff_roles?.name||'';
+  staff=staff.map(x=>x.id===id?{...x,...row,staff_roles:{name:roleName}}:x);
+  renderStaff();closeEditStaff();
+  await Promise.all([loadEventRegistrations(),loadPublicVacancies()]);
+  alert('Cadastro de '+row.full_name+' atualizado com sucesso.');
+ }catch(err){msgBox.textContent='Não foi possível salvar: '+(err.message||String(err));msgBox.className='error';}
+ finally{button.disabled=false;button.textContent='Salvar alterações';}
+}
+window.openEditStaff=openEditStaff;
+window.saveStaffEdit=saveStaffEdit;
 async function setStaffStatus(id,status){const {error}=await db.from('staff').update({status}).eq('id',id);if(error){alert(error.message);return;}await Promise.all([loadStaff(),loadEventRegistrations(),loadPublicVacancies()]);}
 async function excludeStaff(id){
  const person=staff.find(s=>s.id===id);
