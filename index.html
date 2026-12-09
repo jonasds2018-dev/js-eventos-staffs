@@ -473,22 +473,19 @@ async function exportRegistrationsExcel(){
   const ws=wb.addWorksheet('Pessoas inscritas');
   ws.columns=[
    {header:'Foto',key:'foto',width:12},{header:'Nome completo',key:'nome',width:34},
-   {header:'Evento',key:'evento',width:30},{header:'Função',key:'funcao',width:22},
    {header:'RG',key:'rg',width:18},{header:'CPF',key:'cpf',width:18},
    {header:'Telefone / WhatsApp',key:'telefone',width:22},
    {header:'CTPS',key:'ctps',width:20},{header:'PIS',key:'pis',width:20},
-   {header:'Chave Pix',key:'pix',width:28},{header:'Banco do Pix',key:'banco',width:22},
-   {header:'Origem',key:'origem',width:25}
+   {header:'Chave Pix',key:'pix',width:28},{header:'Banco do Pix',key:'banco',width:22}
   ];
   ws.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
   ws.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF26364A'}};
   ws.views=[{state:'frozen',ySplit:1}];
   for(const x of rows){
    const p=x.staff||{},ev=x.event_roles?.events||{};
-   const row=ws.addRow({foto:'',nome:p.full_name||'',evento:ev.name||'',
-    funcao:x.event_roles?.staff_roles?.name||'',rg:p.rg||'',cpf:p.cpf||'',
+   const row=ws.addRow({foto:'',nome:p.full_name||'',rg:p.rg||'',cpf:p.cpf||'',
     telefone:p.phone||'',ctps:p.ctps||'',pis:p.pis||'',pix:p.pix_key||'',
-    banco:p.pix_bank||'',origem:x.source==='convocation'?'Convocado diretamente':'Inscrição recebida'});
+    banco:p.pix_bank||''});
    row.height=48;row.alignment={vertical:'middle',wrapText:true};
    if(p.photo_path){
     try{
