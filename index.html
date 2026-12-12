@@ -632,12 +632,28 @@ async function removeEventRegistration(id){
  const registration=eventRegistrations.find(x=>x.id===id);
  if(!registration){alert('Inscrição não encontrada. Atualize a lista e tente novamente.');return;}
  const person=registration.staff?.full_name||'esta pessoa';
- const eventName=registration.event_roles?.events?.name||'este evento';
- if(!confirm('Excluir a inscrição de '+person+' em '+eventName+'? O cadastro geral da pessoa será mantido.'))return;
- const {error}=await db.from('event_registrations').delete().eq('id',id);
- if(error){alert('Não foi possível excluir a inscrição: '+error.message);return;}
- await Promise.all([loadEventRegistrations(),loadPublicVacancies()]);
- alert('Inscrição removida do evento. O cadastro da pessoa foi mantido.');
+ const event=registration.event_roles?.events||{};
+ const eventName=event.name||'este evento';
+ const staffId=registration.staff?.id;
+ const eventId=event.id;
+ if(!staffId||!eventId){alert('Não foi possível identificar o colaborador e o evento desta inscrição. Atualize a lista e tente novamente.');return;}
+ if(!confirm('Excluir a participação de '+person+' em '+eventName+'? O cadastro geral do colaborador e o histórico financeiro serão mantidos.'))return;
+ try{
+  const roleIds=eventRoles.filter(r=>r.event_id===eventId).map(r=>r.id);
+  if(roleIds.length){
+   const {error:registrationError}=await db.from('event_registrations').delete().eq('staff_id',staffId).in('event_role_id',roleIds);
+   if(registrationError)throw registrationError;
+   const {error:applicationError}=await db.from('event_applications').update({status:'withdrawn',updated_at:new Date().toISOString()}).eq('staff_id',staffId).in('event_role_id',roleIds);
+   if(applicationError)throw applicationError;
+  }
+  const {error:convocationError}=await db.from('convocations').update({status:'cancelled'}).eq('event_id',eventId).eq('staff_id',staffId).neq('status','cancelled');
+  if(convocationError)throw convocationError;
+  await Promise.all([loadEventRegistrations(),loadPublicVacancies()]);
+  alert('Participação removida de '+eventName+'. O cadastro geral do colaborador e o histórico financeiro foram mantidos.');
+ }catch(err){
+  console.error('Erro ao excluir participação do evento:',err);
+  alert('Não foi possível excluir a participação: '+(err.message||'Erro desconhecido'));
+ }
 }
 async function loadApplications(){
  const host=document.getElementById('applicationList');if(!host)return;
