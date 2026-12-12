@@ -439,7 +439,7 @@ async function loadEventRegistrations(){
  const {data:appRows,error:appError}=await db.from('event_applications').select('id,status,created_at,staff:staff!event_applications_staff_id_fkey(id,full_name,rg,cpf,phone,pix_key,pix_bank,status,excluded_at,accepts_intermittent,ctps,pis,photo_path,lgpd_consent,role_id),event_roles:event_roles!event_applications_event_role_id_fkey(id,events(id,name,event_date),staff_roles(name))').order('created_at',{ascending:false});
  if(appError){if(host)host.innerHTML='<p class="error">Erro ao carregar candidaturas: '+esc(appError.message)+'</p>';return;}
  const seen=new Set(registrations.map(x=>(x.staff?.id||'')+'|'+(x.event_roles?.events?.id||'')));
- const appRegistrations=(appRows||[]).filter(x=>x.staff&&!x.staff.excluded_at&&!seen.has(x.staff.id+'|'+(x.event_roles?.events?.id||''))).map(x=>({...x,source:'application'}));
+ const appRegistrations=(appRows||[]).filter(x=>x.status!=='withdrawn'&&x.staff&&!x.staff.excluded_at&&!seen.has(x.staff.id+'|'+(x.event_roles?.events?.id||''))).map(x=>({...x,source:'application'}));
  registrations=[...registrations,...appRegistrations];
  const {data:invited,error:inviteError}=await db.from('convocations').select('id,status,invited_at,event:events(id,name,event_date),staff:staff!convocations_staff_id_fkey(id,full_name,rg,cpf,phone,pix_key,pix_bank,status,excluded_at,accepts_intermittent,ctps,pis,photo_path,lgpd_consent,role_id)').neq('status','cancelled');
  if(inviteError){if(host)host.innerHTML='<p class="error">Erro ao carregar convocados: '+esc(inviteError.message)+'</p>';return;}
