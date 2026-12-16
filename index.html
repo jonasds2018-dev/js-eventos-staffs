@@ -223,12 +223,114 @@ td{background:#121a32;color:#e9edff}
  .hero-ring{width:220px}
 }
 
-\n/* Eventos anunciados antes da abertura das vagas */\n.coming-soon-event{border-color:#8f79ff88;background:linear-gradient(135deg,#211d3b,#121725 72%);box-shadow:0 12px 34px #7055ff18}\n.soon-pill{background:linear-gradient(100deg,#654de0,#9a72ff);color:#fff;border:1px solid #c2adff66}\n</style>
+\n/* Eventos anunciados antes da abertura das vagas */\n.coming-soon-event{border-color:#8f79ff88;background:linear-gradient(135deg,#211d3b,#121725 72%);box-shadow:0 12px 34px #7055ff18}\n.soon-pill{background:linear-gradient(100deg,#654de0,#9a72ff);color:#fff;border:1px solid #c2adff66}\n
+/* Identidade visual JS Eventos — palco, vermelho, preto e prata */
+:root{--js-red:#ed171f;--js-silver:#e9edf2;--js-black:#050507}
+html{scroll-behavior:smooth}
+body{background:#050507;color:#f7f7fa;font-family:Inter,"Segoe UI",Arial,sans-serif}
+body:before{display:none}
+.site-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px max(18px,calc((100% - 1440px)/2));background:rgba(3,3,5,.97);border-bottom:2px solid var(--js-red);box-shadow:0 8px 28px #000b;backdrop-filter:blur(16px)}
+.brand-lockup{display:flex;align-items:center;text-decoration:none;min-width:190px}
+.brand-emblem{width:auto;height:auto;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:center;line-height:.82;color:#fff;font:italic 1000 37px/ .8 Arial,sans-serif;letter-spacing:-3px;text-shadow:2px 3px 0 #850008,0 0 13px #ed171f88}
+.brand-emblem span{color:#f21d26}.brand-emblem i{font:italic 900 13px Arial,sans-serif;letter-spacing:2px;color:#fff;margin-top:7px;text-shadow:1px 2px #777}
+.main-nav{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.6vw,25px);flex:1}
+.nav-link{background:transparent!important;color:#f5f5f7!important;border:0!important;box-shadow:none!important;padding:10px 4px!important;min-height:42px;border-radius:0!important;font-size:14px;font-weight:800;white-space:nowrap}
+.nav-link:hover,.nav-link.active{color:#ff343b!important;transform:none!important;box-shadow:inset 0 -3px var(--js-red)!important}
+.nav-link:first-letter{font-size:18px}
+.contact-cta{background:linear-gradient(135deg,#ff343b,#c9000a)!important;color:#fff!important;border-radius:30px!important;padding:13px 23px!important;white-space:nowrap}
+.stage-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:610px;margin:0 calc((min(100vw,100%)) * -0.0) 0;padding:clamp(24px,4vw,62px);border:0;border-radius:0;background:
+radial-gradient(ellipse at 5% 10%,#ff101b88 0,transparent 22%),
+radial-gradient(ellipse at 95% 10%,#ff172788 0,transparent 23%),
+radial-gradient(ellipse at 50% 72%,#7a0b2780 0,transparent 42%),
+linear-gradient(180deg,#10090d 0%,#070609 50%,#020203 100%);box-shadow:inset 0 -50px 90px #000}
+.stage-hero:before{content:"";position:absolute;inset:0;border:0;border-radius:0;z-index:-1;background:
+repeating-linear-gradient(112deg,transparent 0 8%,#ffffff09 8.1%,transparent 8.4% 17%),
+radial-gradient(ellipse at 14% 12%,#fff9 0 2px,transparent 4px),
+radial-gradient(ellipse at 86% 12%,#fff9 0 2px,transparent 4px),
+linear-gradient(180deg,transparent 50%,#ed101d22 75%,#000 100%)}
+.stage-lights{position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+linear-gradient(115deg,transparent 13%,#ffffff24 13.2%,transparent 14.5%),
+linear-gradient(65deg,transparent 84%,#ffffff24 84.2%,transparent 85.5%),
+radial-gradient(ellipse at 15% 22%,#fff 0 3px,#ff1929 5px,transparent 28px),
+radial-gradient(ellipse at 85% 22%,#fff 0 3px,#ff1929 5px,transparent 28px),
+radial-gradient(ellipse at 50% 100%,#f20d2b44,transparent 52%)}
+.stage-hero .hero-copy{width:100%;max-width:100%;text-align:center;z-index:2}
+.stage-hero .eyebrow{color:#ff6970;background:#e817251b;border-color:#f22c3b88;margin:0 auto 18px}
+.stage-hero h2{max-width:1000px;margin:0 auto 16px;font-size:clamp(35px,5vw,66px);font-weight:1000;line-height:1.02;letter-spacing:-1.8px;text-transform:uppercase;text-shadow:0 4px 18px #000}
+.stage-hero h2 em{font-style:italic;color:#ff3039;background:none;-webkit-text-fill-color:#ff3039}
+.stage-hero .hero-copy>p{max-width:790px;margin:0 auto;color:#e1dce0;font-size:clamp(14px,1.3vw,17px);line-height:1.7}
+.event-venues{display:flex;justify-content:center;align-items:center;gap:clamp(9px,2vw,28px);flex-wrap:wrap;margin:26px auto 20px;color:#fff;font-weight:1000;font-style:italic;font-size:clamp(12px,1.5vw,19px);text-shadow:0 2px 6px #000}
+.event-venues i{height:35px;width:3px;background:#ed1725;box-shadow:0 0 12px #f00}
+.event-highlights{display:flex;justify-content:center;align-items:center;gap:14px 28px;flex-wrap:wrap;margin:22px auto 24px}
+.event-highlights b{font-size:clamp(19px,3vw,39px);font-weight:1000;font-style:italic;letter-spacing:-1px;color:#fff;text-shadow:2px 4px 0 #555,0 0 15px #ed172577}
+.event-highlights b:nth-child(2){color:#f3f3f5}.event-highlights b:nth-child(3){color:#ff343b}.event-highlights b:nth-child(4){font-size:clamp(13px,1.8vw,20px);color:#fff}
+.hero-actions{justify-content:center;margin:24px auto 0}
+.stage-hero .primary-cta{background:linear-gradient(135deg,#ff343b,#c9000a)!important;color:#fff!important;border:1px solid #ff8b8f!important;border-radius:40px!important;padding:16px 28px!important;box-shadow:0 0 25px #ed172555}
+.stage-hero .secondary-cta{background:linear-gradient(135deg,#242428,#08080a)!important;border:1px solid #eee!important;color:#fff!important;border-radius:40px!important;padding:15px 25px!important}
+.hero-slogan{margin:26px auto 0;color:#fff;font-size:clamp(17px,2.8vw,34px);font-weight:1000;font-style:italic;text-transform:uppercase;text-shadow:0 3px 0 #9c0710;letter-spacing:-.7px}
+.stage-hero .hero-mark{position:absolute;top:25px;left:50%;transform:translateX(-50%);opacity:.13;z-index:-1;pointer-events:none}
+.stage-hero .hero-ring{width:350px;border:2px solid #ed172555;background:#15090d;box-shadow:0 0 80px #ed172544}
+.stage-hero .hero-js{font-size:110px;color:#fff}.stage-hero .hero-js span{color:#ed1725}
+.stage-hero .hero-event{color:#fff}.stage-hero .hero-event b{color:#ed1725}
+.trust-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:16px max(18px,calc((100% - 1280px)/2));background:#08080a;border-top:2px solid #e31925;border-bottom:1px solid #29292d}
+.trust-strip>div{display:flex;justify-content:center;align-items:center;gap:14px;padding:4px 12px;color:#fff;font-size:29px;border-right:1px solid #e31925}
+.trust-strip>div:last-child{border:0}.trust-strip span{display:flex;flex-direction:column;font-size:14px;line-height:1.35}.trust-strip small{color:#c7c7cb;font-size:12px}
+#about{scroll-margin-top:90px;margin-top:20px}
+.feature{background:linear-gradient(145deg,#171719,#09090b);border-color:#343438}
+.feature span{color:#ff343b}
+.home-vacancies{margin-top:22px!important}
+@media(max-width:900px){.site-header{flex-wrap:wrap;justify-content:center}.brand-lockup{min-width:0}.main-nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start}.contact-cta{margin-left:auto}.stage-hero{min-height:570px}.trust-strip{grid-template-columns:repeat(2,1fr)}.trust-strip>div:nth-child(2){border-right:0}}
+@media(max-width:600px){.site-header{padding:10px 12px;gap:8px}.brand-emblem{font-size:30px}.brand-emblem i{font-size:10px}.contact-cta{font-size:11px;padding:10px 13px!important}.main-nav{gap:14px}.nav-link{font-size:12px!important;padding:8px 1px!important}.stage-hero{min-height:0;padding:34px 17px 30px}.stage-hero .hero-mark{top:75px}.stage-hero .hero-ring{width:245px}.stage-hero .hero-js{font-size:78px}.stage-hero h2{font-size:clamp(32px,10vw,45px)}.event-venues{gap:8px 12px;margin:20px auto 14px}.event-venues i{height:22px}.event-highlights{gap:12px;margin:15px auto}.event-highlights b{font-size:21px}.hero-slogan{font-size:19px;line-height:1.25}.hero-actions{flex-direction:column}.hero-actions button{width:100%}.trust-strip{padding:12px 8px}.trust-strip>div{font-size:23px;gap:8px;padding:8px 4px}.trust-strip span{font-size:12px}.trust-strip small{font-size:10px}}
+
+</style>
 </head>
 <body>
-<header class="site-header"><div class="brand-lockup"><div class="brand-emblem"><span>J</span><b>S</b><i>★</i></div><div><h1>JS <span>EVENTOS & STAFFS</span></h1><p>SUA EQUIPE, NOSSO COMPROMISSO</p></div></div><div id="headerActions" class="hidden"><button class="secondary" onclick="logout()">Sair</button></div></header>
+<header class="site-header">
+  <a class="brand-lockup" href="#" onclick="show('home');return false" aria-label="JS Eventos — Início">
+    <div class="brand-emblem"><span>JS</span><i>EVENTOS</i></div>
+  </a>
+  <nav class="main-nav" aria-label="Navegação principal">
+    <button class="nav-link active" onclick="show('home')">⌂ <span>Início</span></button>
+    <button class="nav-link" onclick="show('vacancies');loadPublicVacancies()">▦ <span>Eventos</span></button>
+    <button class="nav-link" onclick="show('registration')">♟ <span>Cadastro</span></button>
+    <button class="nav-link" onclick="show('login')">⚑ <span>Convocação</span></button>
+    <button class="nav-link" onclick="show('login')">▣ <span>Financeiro</span></button>
+    <button class="nav-link" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">ⓘ <span>Sobre</span></button>
+  </nav>
+  <button class="contact-cta" onclick="show('registration')">Faça seu cadastro <span>↗</span></button>
+  <div id="headerActions" class="hidden"><button class="secondary" onclick="logout()">Sair</button></div>
+</header>
 <main>
-<section id="home"><div class="hero"><div class="hero-copy"><div class="eyebrow">GESTÃO PROFISSIONAL DE EQUIPES</div><h2>Grandes eventos começam com <em>grandes equipes.</em></h2><p>Recrutamento, organização e coordenação de profissionais para eventos com compromisso, responsabilidade e excelência.</p><div class="actions"><button class="primary-cta" onclick="show('vacancies');loadPublicVacancies()">Ver vagas em aberto <span>→</span></button><button class="secondary-cta" onclick="show('registration')">Quero fazer meu cadastro</button><button class="secondary-cta" onclick="show('login')">Acesso administrativo</button></div><div class="hero-proof"><span>✦ Equipe especializada</span><span>✦ Compromisso em cada detalhe</span><span>✦ Trabalho com responsabilidade</span></div></div><div class="hero-mark"><div class="hero-ring"><div class="hero-js">J<span>S</span></div><div class="hero-event">EVENTOS <b>& STAFF</b></div><div class="hero-tag">SUA EQUIPE, NOSSO COMPROMISSO</div><div class="hero-stars">★ ★ ★ ★ ★</div></div></div></div><div class="feature-row"><div class="feature"><span>01</span><b>Cadastro de colaboradores</b><small>Faça parte da nossa equipe</small></div><div class="feature"><span>02</span><b>Organização de eventos</b><small>Equipes preparadas e coordenadas</small></div><div class="feature"><span>03</span><b>Compromisso e resultado</b><small>Profissionalismo do início ao fim</small></div></div><div class="card" style="margin-top:18px"><h2>Vagas em aberto</h2><p class="muted">Candidate-se às oportunidades disponíveis nos próximos eventos.</p><div id="homeVacancyList">Carregando oportunidades...</div></div></section>
+<section id="home">
+  <div class="hero stage-hero">
+    <div class="stage-lights" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <div class="eyebrow">SUA EQUIPE NOS MAIORES EVENTOS</div>
+      <h2>TRABALHANDO COM VOCÊ EM <em>GRANDES EVENTOS!</em></h2>
+      <p>Conectamos pessoas a grandes oportunidades. Faça parte da equipe JS Eventos & Staffs e viva os melhores momentos trabalhando com responsabilidade, organização e compromisso.</p>
+      <div class="event-venues"><span>COUTO PEREIRA</span><i></i><span>VILA CAPANEMA</span><i></i><span>EXPOTRADE</span><i></i><span>PEDREIRA PAULO LEMINSKI</span></div>
+      <div class="event-highlights"><b>SHOW DO LUAN SANTANA</b><b>SHOW DO ALOK</b><b>BAILE DO JÔ</b><b>E MUITOS OUTROS EVENTOS!</b></div>
+      <div class="actions hero-actions">
+        <button class="primary-cta" onclick="show('registration')">♟ CADASTRE-SE <span>→</span></button>
+        <button class="secondary-cta" onclick="show('vacancies');loadPublicVacancies()">⌕ CONSULTE SUAS VAGAS <span>→</span></button>
+      </div>
+      <div class="hero-slogan">FAZENDO PARTE DOS MELHORES MOMENTOS!</div>
+    </div>
+    <div class="hero-mark"><div class="hero-ring"><div class="hero-js">J<span>S</span></div><div class="hero-event">EVENTOS</div><div class="hero-tag">TRABALHANDO COM VOCÊ</div></div></div>
+  </div>
+  <div class="trust-strip">
+    <div>⬡ <span><b>Segurança</b><small>e Transparência</small></span></div>
+    <div>⚒ <span><b>Compromisso</b><small>com Você</small></span></div>
+    <div>★ <span><b>Grandes Eventos</b><small>Grandes oportunidades</small></span></div>
+    <div>♟ <span><b>Uma Equipe</b><small>Sempre ao Seu Lado</small></span></div>
+  </div>
+  <div class="feature-row" id="about">
+    <div class="feature"><span>01</span><b>Cadastro de colaboradores</b><small>Faça parte da nossa equipe</small></div>
+    <div class="feature"><span>02</span><b>Organização de eventos</b><small>Equipes preparadas e coordenadas</small></div>
+    <div class="feature"><span>03</span><b>Compromisso e resultado</b><small>Profissionalismo do início ao fim</small></div>
+  </div>
+  <div class="card home-vacancies"><h2>Vagas em aberto</h2><p class="muted">Candidate-se às oportunidades disponíveis nos próximos eventos.</p><div id="homeVacancyList">Carregando oportunidades...</div></div>
+</section>
 <section id="vacancies" class="hidden"><div class="card"><h2>Vagas em aberto</h2><p class="muted">Escolha o evento e a função para se candidatar.</p><div id="publicVacancyList">Carregando...</div><button class="secondary" onclick="show('home')">Voltar</button></div></section>
 <section id="apply" class="hidden"><div class="card"><h2>Quero me candidatar</h2><p id="applyVacancyInfo" class="notice"></p><label>Já tem cadastro? Digite somente seu CPF.</label><input id="applyCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><div class="actions"><button onclick="submitApplication()">Candidatar com meu CPF</button><button class="secondary" onclick="startRegistrationForVacancy()">Ainda não tenho cadastro</button><button class="secondary" onclick="show('vacancies')">Voltar</button></div><p id="applyMsg"></p></div></section>
 <section id="registration" class="hidden">
