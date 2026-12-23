@@ -490,7 +490,7 @@ radial-gradient(ellipse at 50% 100%,#e10c2b22,transparent 48%)}
  <div><label>Função desejada *</label><input name="role_id" id="publicRole" type="text" required maxlength="60" placeholder="Digite sua função (ex.: Caixa, Atendente de bar)" autocomplete="organization-title"></div>
  </div>
  <div id="intermittentBlock"><label>Você aceita trabalhar com contrato intermitente? *</label><select name="accepts_intermittent" id="intermittent" required><option value="">Selecione</option><option value="true">Sim</option><option value="false">Não</option></select><small>Se você não aceita o contrato intermitente, selecione “Não”. Essa informação ficará registrada nas observações para a equipe consultar.</small>
- <div id="intermittentFields" class="grid hidden"><div><label>Número da CTPS *</label><input name="ctps" maxlength="30"></div><div><label>PIS *</label><input name="pis" maxlength="20"></div></div></div><label>Foto de rosto * (obrigatória · JPG/PNG, até 5 MB)</label><input name="photo" id="photo" type="file" accept="image/jpeg,image/png" required>
+ <div id="intermittentFields" class="grid hidden"><div><label>Número da CTPS *</label><input name="ctps" maxlength="30"></div><div><label>PIS *</label><input name="pis" maxlength="20"></div></div></div>
  <label style="display:flex;gap:9px;align-items:flex-start"><input type="checkbox" name="lgpd_consent" required style="width:auto;margin-top:2px"> Autorizo o uso dos dados informados para cadastro, seleção, convocação e contato sobre oportunidades da JS Eventos & Staffs. *</label>
  <div class="actions"><button type="submit">Enviar cadastro</button><button type="button" class="secondary" onclick="show('home')">Voltar</button></div><p id="registrationMsg"></p>
  </form></div>
@@ -536,22 +536,21 @@ function updateEventVacancyBalance(){
 }
 async function loadRoles(){const {data,error}=await db.from('staff_roles').select('id,name').eq('active',true).order('name');if(error)throw error;roles=data||[];const field=document.getElementById('publicRole');if(field)field.placeholder='Digite sua função (ex.: Caixa, Atendente de bar)';document.getElementById('roleList').innerHTML=roles.map(r=>'<div class="item">'+esc(r.name)+'</div>').join('');const slots=document.getElementById('eventRoleSlots');if(slots&&!slots.children.length)addEventRoleSlot();updateEventVacancyBalance();}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-document.getElementById('staffForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,fd=new FormData(f),b=f.querySelector('button[type=submit]');b.disabled=true;msg('registrationMsg','Enviando cadastro...');try{const vacancyRole=fd.get('event_role_id');const intermittent=vacancyRole?selectedRequiresIntermittent:(fd.get('accepts_intermittent')==='true');const roleName=String(fd.get('role_id')||'').trim();if(!roleName)throw Error('Digite a função desejada antes de enviar.');const {data:resolvedRoleId,error:roleResolveError}=await db.rpc('get_or_create_staff_role',{p_name:roleName});if(roleResolveError)throw roleResolveError;if(!resolvedRoleId)throw Error('Não foi possível registrar a função informada. Tente novamente.');if(!vacancyRole&&!fd.get('accepts_intermittent'))throw Error('Informe se aceita ou não o contrato intermitente.');const cpf=String(fd.get('cpf')).replace(/\D/g,'');if(cpf.length!==11)throw Error('Confira o CPF: ele deve ter 11 números.');const {data:cpfCheck,error:lookupError}=await db.rpc('check_staff_registration_by_cpf',{p_cpf:cpf});if(lookupError)throw lookupError;if(!cpfCheck?.ok)throw Error(cpfCheck?.message||'Não foi possível validar o CPF. Tente novamente.');let photo_path=null;const file=document.getElementById('photo').files[0];if(!file)throw Error('Envie uma foto de rosto para concluir o cadastro.');if(file){if(file.size>5242880)throw Error('A foto deve ter no máximo 5 MB.');const path='cadastros/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await db.storage.from('staff-private').upload(path,file);if(up.error)throw up.error;photo_path=path;}const row={full_name:fd.get('full_name').trim(),rg:String(fd.get('rg')||'').trim(),cpf,pix_key:fd.get('pix_key').trim(),pix_bank:fd.get('pix_bank').trim(),phone:String(fd.get('phone')).replace(/\D/g,''),role_id:resolvedRoleId,accepts_intermittent:intermittent,notes:intermittent?null:'Não aceita contrato intermitente',photo_path,lgpd_consent:true,lgpd_consent_at:new Date().toISOString(),status:'approved'};if(intermittent&&(!String(fd.get('ctps')||'').trim()||!String(fd.get('pis')||'').trim()))throw Error('Informe CTPS e PIS para quem aceita contrato intermitente.');row.ctps=intermittent?String(fd.get('ctps')).trim():null;row.pis=intermittent?String(fd.get('pis')).trim():null;const {error}=await db.from('staff').insert(row);if(error){if(error.code==='23505')throw new Error('Este CPF já está cadastrado na JS Eventos & Staffs. Não é permitido fazer outro cadastro. Se precisar, entre em contato com a equipe.');throw error;}const vacancyId=fd.get('event_role_id');if(vacancyId){const application=await db.rpc('apply_to_event_by_cpf',{p_cpf:cpf,p_event_role_id:vacancyId});if(application.error)throw application.error;if(!application.data?.ok)throw new Error('Cadastro salvo, mas a inscrição na vaga não foi concluída: '+(application.data?.message||'tente entrar com seu CPF na área de vagas.'));}f.reset();document.getElementById('registrationEventRole').value='';msg('registrationMsg',vacancyId?'Cadastro realizado! Atenção: sua vaga NÃO está garantida. Ela só será confirmada após a convocação oficial da JS Eventos & Staffs.':'Cadastro realizado com sucesso! Seus dados já fazem parte da nossa base de colaboradores. Você poderá se candidatar às vagas disponíveis.','success');}catch(err){msg('registrationMsg','Não foi possível enviar: '+err.message,'error');}finally{b.disabled=false;}});
+document.getElementById('staffForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,fd=new FormData(f),b=f.querySelector('button[type=submit]');b.disabled=true;msg('registrationMsg','Enviando cadastro...');try{const vacancyRole=fd.get('event_role_id');const intermittent=vacancyRole?selectedRequiresIntermittent:(fd.get('accepts_intermittent')==='true');const roleName=String(fd.get('role_id')||'').trim();if(!roleName)throw Error('Digite a função desejada antes de enviar.');const {data:resolvedRoleId,error:roleResolveError}=await db.rpc('get_or_create_staff_role',{p_name:roleName});if(roleResolveError)throw roleResolveError;if(!resolvedRoleId)throw Error('Não foi possível registrar a função informada. Tente novamente.');if(!vacancyRole&&!fd.get('accepts_intermittent'))throw Error('Informe se aceita ou não o contrato intermitente.');const cpf=String(fd.get('cpf')).replace(/\D/g,'');if(cpf.length!==11)throw Error('Confira o CPF: ele deve ter 11 números.');const {data:cpfCheck,error:lookupError}=await db.rpc('check_staff_registration_by_cpf',{p_cpf:cpf});if(lookupError)throw lookupError;if(!cpfCheck?.ok)throw Error(cpfCheck?.message||'Não foi possível validar o CPF. Tente novamente.');const row={full_name:fd.get('full_name').trim(),rg:String(fd.get('rg')||'').trim(),cpf,pix_key:fd.get('pix_key').trim(),pix_bank:fd.get('pix_bank').trim(),phone:String(fd.get('phone')).replace(/\D/g,''),role_id:resolvedRoleId,accepts_intermittent:intermittent,notes:intermittent?null:'Não aceita contrato intermitente',lgpd_consent:true,lgpd_consent_at:new Date().toISOString(),status:'approved'};if(intermittent&&(!String(fd.get('ctps')||'').trim()||!String(fd.get('pis')||'').trim()))throw Error('Informe CTPS e PIS para quem aceita contrato intermitente.');row.ctps=intermittent?String(fd.get('ctps')).trim():null;row.pis=intermittent?String(fd.get('pis')).trim():null;const {error}=await db.from('staff').insert(row);if(error){if(error.code==='23505')throw new Error('Este CPF já está cadastrado na JS Eventos & Staffs. Não é permitido fazer outro cadastro. Se precisar, entre em contato com a equipe.');throw error;}const vacancyId=fd.get('event_role_id');if(vacancyId){const application=await db.rpc('apply_to_event_by_cpf',{p_cpf:cpf,p_event_role_id:vacancyId});if(application.error)throw application.error;if(!application.data?.ok)throw new Error('Cadastro salvo, mas a inscrição na vaga não foi concluída: '+(application.data?.message||'tente entrar com seu CPF na área de vagas.'));}f.reset();document.getElementById('registrationEventRole').value='';msg('registrationMsg',vacancyId?'Cadastro realizado! Atenção: sua vaga NÃO está garantida. Ela só será confirmada após a convocação oficial da JS Eventos & Staffs.':'Cadastro realizado com sucesso! Seus dados já fazem parte da nossa base de colaboradores. Você poderá se candidatar às vagas disponíveis.','success');}catch(err){msg('registrationMsg','Não foi possível enviar: '+err.message,'error');}finally{b.disabled=false;}});
 async function signUp(){const email=document.getElementById('adminEmail').value.trim().toLowerCase(),password=document.getElementById('adminPassword').value,buttons=document.querySelectorAll('#login button');const submit=Array.from(buttons).find(b=>b.textContent.includes('Criar primeiro acesso'));if(submit)submit.disabled=true;msg('loginMsg','Conectando ao serviço de cadastro...');try{if(email!=='jonasds2018@gmail.com')throw Error('O primeiro administrador está restrito ao e-mail autorizado.');if(password.length<8)throw Error('Crie uma senha com pelo menos 8 caracteres.');const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});if(error)throw error;if(data.session){msg('loginMsg','Cadastro criado. Liberando acesso administrativo...','success');await claimAdmin();}else if(data.user){msg('loginMsg','Cadastro recebido pelo Supabase. Confira a caixa de entrada e o spam de '+email+' para confirmar o e-mail. Depois volte aqui e clique em Entrar.','success');}else{msg('loginMsg','O serviço respondeu sem confirmar a criação. Tente novamente e, se persistir, informe esta mensagem ao suporte.','error');}}catch(err){console.error('Falha no primeiro acesso:',err);msg('loginMsg','Falha ao criar acesso: '+(err.message||'erro de conexão')+'. Confira a internet e tente novamente.','error');}finally{if(submit)submit.disabled=false;}}
 async function signIn(){const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPassword').value;const {error}=await db.auth.signInWithPassword({email,password});if(error){msg('loginMsg',error.message,'error');return;}await claimAdmin();}
 async function claimAdmin(){const {error}=await db.rpc('claim_primary_admin');if(error){msg('loginMsg','Não foi possível liberar o administrador: '+error.message,'error');await db.auth.signOut();return;}await openDashboard();}
 async function logout(){await db.auth.signOut();document.getElementById('headerActions').classList.add('hidden');show('home');}
 async function openDashboard(){document.getElementById('headerActions').classList.remove('hidden');show('dashboard');try{await Promise.all([loadRoles(),loadStaff(),loadEvents()]);}catch(e){alert('Erro ao carregar painel: '+e.message);}}
-async function loadStaff(){const {data,error}=await db.from('staff').select('*,staff_roles(name)').order('created_at',{ascending:false});if(error)throw error;staff=data||[];const active=staff.filter(x=>!x.excluded_at);await Promise.all(active.map(async person=>{person.photo_url=null;if(person.photo_path){const signed=await db.storage.from('staff-private').createSignedUrl(person.photo_path,3600);if(!signed.error&&signed.data?.signedUrl)person.photo_url=signed.data.signedUrl;}}));document.getElementById('statStaff').textContent=active.length;document.getElementById('statPending').textContent=staff.length;renderStaff();}
+async function loadStaff(){const {data,error}=await db.from('staff').select('*,staff_roles(name)').order('created_at',{ascending:false});if(error)throw error;staff=data||[];const active=staff.filter(x=>!x.excluded_at);document.getElementById('statStaff').textContent=active.length;document.getElementById('statPending').textContent=staff.length;renderStaff();}
 function renderStaff(){
  const q=(document.getElementById('staffSearch')?.value||'').toLowerCase();
  const rows=staff.filter(s=>(String(s.full_name||'').toLowerCase().includes(q)||String(s.cpf||'').includes(q)));
  document.getElementById('staffList').innerHTML=rows.map(s=>{
   const statusLabel=s.excluded_at?'Cadastro arquivado':'Cadastro ativo';
-  const photo=s.photo_url?'<img src="'+esc(s.photo_url)+'" alt="Foto de '+esc(s.full_name||'colaborador')+'" style="width:68px;height:68px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex-shrink:0">':'<div style="width:68px;height:68px;border-radius:12px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--muted);font-size:11px;text-align:center;flex-shrink:0">Sem foto</div>';
   return `
   <div class="item">
-   <div class="itemhead"><div style="display:flex;gap:14px;align-items:center;min-width:0">${photo}<div><b>${esc(s.full_name)}</b>
+   <div class="itemhead"><div style="display:flex;gap:14px;align-items:center;min-width:0"><div><b>${esc(s.full_name)}</b>
     <div class="muted">${esc(s.staff_roles?.name||'Função não definida')} · CPF ${esc(s.cpf)} · WhatsApp ${esc(s.phone)}</div>
     <div class="muted">Chave Pix: ${esc(s.pix_key||'Não informada')} · Banco: ${esc(s.pix_bank||'Não informado')}</div>
     <small>Contrato intermitente: <b>${s.accepts_intermittent?'Sim':'Não'}</b></small>
@@ -679,15 +678,15 @@ function configureIntermittentRegistration(required){const block=document.getEle
 
 async function loadEventRegistrations(){
  const host=document.getElementById('eventRegistrationList');if(host)host.innerHTML='<p class="muted">Carregando pessoas inscritas e convocadas...</p>';
- const {data,error}=await db.from('event_registrations').select('id,created_at,staff:staff!event_registrations_staff_id_fkey(id,full_name,rg,cpf,phone,pix_key,pix_bank,status,excluded_at,accepts_intermittent,ctps,pis,photo_path,lgpd_consent),event_roles:event_roles!event_registrations_event_role_id_fkey(id,events(id,name,event_date),staff_roles(name))').order('created_at',{ascending:false});
+ const {data,error}=await db.from('event_registrations').select('id,created_at,staff:staff!event_registrations_staff_id_fkey(id,full_name,rg,cpf,phone,pix_key,pix_bank,status,excluded_at,accepts_intermittent,ctps,pis,lgpd_consent),event_roles:event_roles!event_registrations_event_role_id_fkey(id,events(id,name,event_date),staff_roles(name))').order('created_at',{ascending:false});
  if(error){if(host)host.innerHTML='<p class="error">Erro ao carregar inscrições por evento: '+esc(error.message)+'</p>';return;}
  let registrations=(data||[]).filter(x=>!x.staff?.excluded_at).map(x=>({...x,source:'registration'}));
- const {data:appRows,error:appError}=await db.from('event_applications').select('id,status,created_at,staff:staff!event_applications_staff_id_fkey(id,full_name,rg,cpf,phone,pix_key,pix_bank,status,excluded_at,accepts_intermittent,ctps,pis,photo_path,lgpd_consent,role_id),event_roles:event_roles!event_applications_event_role_id_fkey(id,events(id,name,event_date),staff_roles(name))').order('created_at',{ascending:false});
+ const {data:appRows,error:appError}=await db.from('event_applications').select('id,status,created_at,staff:staff!event_applications_staff_id_fkey(id,full_name,rg,cpf,phone,pix_key,pix_bank,status,excluded_at,accepts_intermittent,ctps,pis,lgpd_consent,role_id),event_roles:event_roles!event_applications_event_role_id_fkey(id,events(id,name,event_date),staff_roles(name))').order('created_at',{ascending:false});
  if(appError){if(host)host.innerHTML='<p class="error">Erro ao carregar candidaturas: '+esc(appError.message)+'</p>';return;}
  const seen=new Set(registrations.map(x=>(x.staff?.id||'')+'|'+(x.event_roles?.events?.id||'')));
  const appRegistrations=(appRows||[]).filter(x=>x.status!=='withdrawn'&&x.staff&&!x.staff.excluded_at&&!seen.has(x.staff.id+'|'+(x.event_roles?.events?.id||''))).map(x=>({...x,source:'application'}));
  registrations=[...registrations,...appRegistrations];
- const {data:invited,error:inviteError}=await db.from('convocations').select('id,status,invited_at,event:events(id,name,event_date),staff:staff!convocations_staff_id_fkey(id,full_name,rg,cpf,phone,pix_key,pix_bank,status,excluded_at,accepts_intermittent,ctps,pis,photo_path,lgpd_consent,role_id)').neq('status','cancelled');
+ const {data:invited,error:inviteError}=await db.from('convocations').select('id,status,invited_at,event:events(id,name,event_date),staff:staff!convocations_staff_id_fkey(id,full_name,rg,cpf,phone,pix_key,pix_bank,status,excluded_at,accepts_intermittent,ctps,pis,lgpd_consent,role_id)').neq('status','cancelled');
  if(inviteError){if(host)host.innerHTML='<p class="error">Erro ao carregar convocados: '+esc(inviteError.message)+'</p>';return;}
  const direct=(invited||[]).filter(x=>x.staff&&!x.staff.excluded_at&&!registrations.some(reg=>reg.staff?.id===x.staff.id&&reg.event_roles?.events?.id===x.event?.id)).map(x=>{
   const slot=eventRoles.find(er=>er.event_id===x.event?.id&&er.role_id===x.staff?.role_id);
@@ -707,81 +706,7 @@ async function renderEventRegistrations(){
  const summary=document.getElementById('registrationSummary');
  if(summary)summary.innerHTML='<div class="stat">Inscrições neste filtro<b>'+rows.length+'</b></div><div class="stat">Aguardando convocação<b>'+rows.length+'</b></div>';
  if(!rows.length){host.innerHTML='<p class="muted">Nenhuma pessoa cadastrada para este evento ainda.</p>';return;}
- const cards=await Promise.all(rows.map(async x=>{const p=x.staff||{},ev=x.event_roles?.events||{};let photo='';if(p.photo_path){const signed=await db.storage.from('staff-private').createSignedUrl(p.photo_path,3600);if(!signed.error&&signed.data?.signedUrl)photo='<img src="'+esc(signed.data.signedUrl)+'" alt="Foto de '+esc(p.full_name||'colaborador')+'" style="width:88px;height:88px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">';}const label=x.source==='convocation'?'Convocado diretamente':x.source==='application'?'Candidatura recebida — '+(x.status||'aguardando análise'):'Inscrição recebida — aguardando convocação';return '<div class="item"><div class="itemhead"><div style="display:flex;gap:14px;align-items:flex-start">'+photo+'<div><b>'+esc(p.full_name||'Colaborador')+'</b><div class="muted">'+esc(ev.name||'Evento')+' · '+esc(x.event_roles?.staff_roles?.name||'Função')+' · '+(ev.event_date||'')+'</div><div class="muted">Cadastro: '+(x.created_at?new Date(x.created_at).toLocaleString('pt-BR'):'')+'</div></div></div><span class="pill">'+label+'</span></div><div class="grid" style="margin-top:12px"><div><small>RG</small><div>'+esc(p.rg||'Não informado')+'</div></div><div><small>CPF</small><div>'+esc(p.cpf||'')+'</div></div><div><small>WhatsApp</small><div>'+esc(p.phone||'')+'</div></div><div><small>Chave Pix</small><div>'+esc(p.pix_key||'')+'</div></div><div><small>Banco do Pix</small><div>'+esc(p.pix_bank||'Não informado')+'</div></div><div><small>Contrato intermitente</small><div>'+(p.accepts_intermittent?'Sim':'Não')+'</div></div><div><small>CTPS</small><div>'+esc(p.ctps||'Não informado')+'</div></div><div><small>PIS</small><div>'+esc(p.pis||'Não informado')+'</div></div><div><small>Consentimento LGPD</small><div>'+(p.lgpd_consent?'Aceito':'Não registrado')+'</div></div></div><div class="actions">'+'<button type="button" class="secondary" onclick="openApplicationWhatsApp(\''+x.id+'\')">WhatsApp</button><button type="button" onclick="inviteEventRegistration(\''+x.id+'\')">Convocar + WhatsApp</button>'+'<button type="button" class="danger" onclick="removeEventRegistration(\''+x.id+'\')">Excluir inscrição do evento</button></div></div>'; }));
- host.innerHTML=cards.join('');
-}
-
-async function exportRegistrationsExcel(){
- const selected=document.getElementById('registrationEventFilter')?.value||'';
- const rows=eventRegistrations.filter(x=>!selected||x.event_roles?.events?.id===selected);
- if(!rows.length){alert('Não há pessoas inscritas para exportar neste filtro.');return;}
- const button=document.getElementById('exportRegistrationsExcelBtn');
- if(button?.dataset.exporting==='1')return;
- if(button){button.disabled=true;button.dataset.exporting='1';button.dataset.oldText=button.textContent;button.textContent='Preparando planilha...';}
- try{
-  if(typeof ExcelJS==='undefined')throw new Error('A biblioteca do Excel não carregou. Atualize a página e tente novamente.');
-  const wb=new ExcelJS.Workbook();wb.creator='JS Eventos & Staffs';wb.created=new Date();
-  const ws=wb.addWorksheet('Pessoas inscritas');
-  ws.columns=[
-   {header:'Foto',key:'foto',width:12},{header:'Nome completo',key:'nome',width:34},
-   {header:'RG',key:'rg',width:18},{header:'CPF',key:'cpf',width:18},
-   {header:'Telefone / WhatsApp',key:'telefone',width:22},
-   {header:'CTPS',key:'ctps',width:20},{header:'PIS',key:'pis',width:20},
-   {header:'Chave Pix',key:'pix',width:28},{header:'Banco do Pix',key:'banco',width:22}
-  ];
-  ws.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};
-  ws.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF26364A'}};
-  ws.views=[{state:'frozen',ySplit:1}];
-  for(const x of rows){
-   const p=x.staff||{},ev=x.event_roles?.events||{};
-   const row=ws.addRow({foto:'',nome:p.full_name||'',rg:p.rg||'',cpf:p.cpf||'',
-    telefone:p.phone||'',ctps:p.ctps||'',pis:p.pis||'',pix:p.pix_key||'',
-    banco:p.pix_bank||''});
-   row.height=48;row.alignment={vertical:'middle',wrapText:true};
-   if(p.photo_path){
-    try{
-     const signed=await Promise.race([
-      db.storage.from('staff-private').createSignedUrl(p.photo_path,300),
-      new Promise((_,reject)=>setTimeout(()=>reject(new Error('Tempo limite ao gerar link da foto')),8000))
-     ]);
-     if(signed.error)throw signed.error;
-     const photoUrl=signed.data?.signedUrl;if(!photoUrl)throw new Error('Foto indisponível');
-     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
-     let response;try{response=await fetch(photoUrl,{signal:controller.signal});}finally{clearTimeout(timer);}
-     if(!response.ok)throw new Error('Falha ao baixar foto');
-     const blob=await response.blob(),mime=blob.type==='image/png'?'image/png':'image/jpeg';
-     const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
-     for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
-     const imageId=wb.addImage({base64:'data:'+mime+';base64,'+btoa(binary),extension:mime==='image/png'?'png':'jpeg'});
-     ws.addImage(imageId,{tl:{col:0.18,row:row.number-0.82},ext:{width:42,height:42}});
-    }catch(photoError){console.warn('Foto não incluída para '+(p.full_name||'inscrito'),photoError);}
-   }
-  }
-  ws.autoFilter={from:{row:1,column:1},to:{row:1,column:ws.columns.length}};
-  const buffer=await wb.xlsx.writeBuffer();
-  const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  const url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.href=url;link.download='JS-Eventos-Pessoas-Inscritas.xlsx';
-  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
- }catch(err){console.error(err);alert('Não foi possível gerar o Excel: '+(err?.message||err));}
- finally{if(button){button.disabled=false;button.textContent=button.dataset.oldText||'📥 Baixar planilha dos inscritos';delete button.dataset.oldText;delete button.dataset.exporting;}}
-}
-function paymentDeadlineMessage(event){
- if(!event?.event_date)return '💳 Prazo para pagamento: até 10 dias corridos após o evento';
- const eventDate=new Date(event.event_date+'T12:00:00');
- const deadline=new Date(eventDate);
- deadline.setDate(deadline.getDate()+10);
- return '💳 Pagamento: em até 10 dias corridos após o evento (até '+deadline.toLocaleDateString('pt-BR')+')';
-}
-function openApplicationWhatsApp(registrationId){
- const registration=eventRegistrations.find(x=>x.id===registrationId);
- if(!registration){alert('Inscrição não encontrada. Atualize a lista e tente novamente.');return;}
- const person=registration.staff||{},roleEvent=registration.event_roles||{},event=events.find(e=>e.id===roleEvent.events?.id);
- if(!event){alert('Não encontrei os dados do evento. Atualize a página.');return;}
- let phone=String(person.phone||'').replace(/\D/g,'');
- if(phone.startsWith('55')&&(phone.length===12||phone.length===13))phone=phone.slice(2);
- if(phone.length<10){alert('Este candidato não tem WhatsApp válido. Corrija o telefone no cadastro.');return;}
- const date=event.event_date?new Date(event.event_date+'T12:00:00').toLocaleDateString('pt-BR'):'Data a confirmar';
+ const cards=await Promise.all(rows.map(async x=>{const p=x.staff||{},ev=x.event_roles?.events||{};const date=event.event_date?new Date(event.event_date+'T12:00:00').toLocaleDateString('pt-BR'):'Data a confirmar';
  const message=[
   'Olá, '+(person.full_name||'')+'! Tudo bem?',
   'Recebemos sua inscrição pela JS Eventos & Staffs.',
@@ -904,7 +829,7 @@ async function removeEventRegistration(id){
 async function loadApplications(){
  const host=document.getElementById('applicationList');if(!host)return;
  host.innerHTML='<p class="muted">Carregando candidaturas...</p>';
- const {data,error}=await db.from('event_applications').select('id,status,created_at,staff:staff!event_applications_staff_id_fkey(full_name,rg,cpf,phone,pix_key,pix_bank,status,excluded_at,accepts_intermittent,ctps,pis,photo_path,lgpd_consent,lgpd_consent_at),event_roles:event_roles!event_applications_event_role_id_fkey(id,events(id,name,event_date),staff_roles(name))').order('created_at',{ascending:false});
+ const {data,error}=await db.from('event_applications').select('id,status,created_at,staff:staff!event_applications_staff_id_fkey(full_name,rg,cpf,phone,pix_key,pix_bank,status,excluded_at,accepts_intermittent,ctps,pis,lgpd_consent,lgpd_consent_at),event_roles:event_roles!event_applications_event_role_id_fkey(id,events(id,name,event_date),staff_roles(name))').order('created_at',{ascending:false});
  if(error){host.innerHTML='<p class="error">Erro ao carregar candidaturas: '+esc(error.message)+'</p>';return;}
  applications=(data||[]).filter(a=>!a.staff?.excluded_at);
  const filter=document.getElementById('applicationEventFilter');
@@ -931,7 +856,7 @@ async function renderApplications(){
   if(p.photo_path){const signed=await db.storage.from('staff-private').createSignedUrl(p.photo_path,3600);if(!signed.error&&signed.data?.signedUrl)photo='<img src="'+esc(signed.data.signedUrl)+'" alt="Foto de '+esc(p.full_name||'candidato')+'" style="width:88px;height:88px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">' }
   const date=a.created_at?new Date(a.created_at).toLocaleString('pt-BR'):'';
   const intermittent=p.accepts_intermittent?'Sim':'Não';
-  return '<div class="item"><div class="itemhead"><div style="display:flex;gap:14px;align-items:flex-start">'+photo+'<div><b>'+esc(p.full_name||'Colaborador')+'</b><div class="muted">'+esc(ev.name||'Evento')+' · '+esc(a.event_roles?.staff_roles?.name||'Função')+' · '+(ev.event_date||'')+'</div><div class="muted">Inscrição: '+date+'</div></div></div><span class="pill">'+esc(a.status||'pending')+'</span></div><div class="grid" style="margin-top:12px"><div><small>RG</small><div>'+esc(p.rg||'Não informado')+'</div></div><div><small>CPF</small><div>'+esc(p.cpf||'')+'</div></div><div><small>WhatsApp</small><div>'+esc(p.phone||'')+'</div></div><div><small>Chave Pix</small><div>'+esc(p.pix_key||'')+'</div></div><div><small>Banco do Pix</small><div>'+esc(p.pix_bank||'Não informado')+'</div></div><div><small>Contrato intermitente</small><div>'+intermittent+'</div></div><div><small>CTPS</small><div>'+esc(p.ctps||'Não informado')+'</div></div><div><small>PIS</small><div>'+esc(p.pis||'Não informado')+'</div></div><div><small>Consentimento LGPD</small><div>'+(p.lgpd_consent?'Aceito':'Não registrado')+'</div></div></div><div class="actions">'+(a.status==='accepted'?'<button type="button" onclick="openApplicationApprovalWhatsApp(\''+a.id+'\')">💬 WhatsApp – Avisar aprovação</button>':'<button onclick="setApplicationStatus(\''+a.id+'\',\'accepted\')">Aprovar candidatura</button>')+(a.status!=='rejected'?'<button class="danger" onclick="setApplicationStatus(\''+a.id+'\',\'rejected\')">Reprovar</button>':'')+'</div></div>';
+  return '<div class="item"><div class="itemhead"><div style="display:flex;gap:14px;align-items:flex-start"><div><b>'+esc(p.full_name||'Colaborador')+'</b><div class="muted">'+esc(ev.name||'Evento')+' · '+esc(a.event_roles?.staff_roles?.name||'Função')+' · '+(ev.event_date||'')+'</div><div class="muted">Inscrição: '+date+'</div></div></div><span class="pill">'+esc(a.status||'pending')+'</span></div><div class="grid" style="margin-top:12px"><div><small>RG</small><div>'+esc(p.rg||'Não informado')+'</div></div><div><small>CPF</small><div>'+esc(p.cpf||'')+'</div></div><div><small>WhatsApp</small><div>'+esc(p.phone||'')+'</div></div><div><small>Chave Pix</small><div>'+esc(p.pix_key||'')+'</div></div><div><small>Banco do Pix</small><div>'+esc(p.pix_bank||'Não informado')+'</div></div><div><small>Contrato intermitente</small><div>'+intermittent+'</div></div><div><small>CTPS</small><div>'+esc(p.ctps||'Não informado')+'</div></div><div><small>PIS</small><div>'+esc(p.pis||'Não informado')+'</div></div><div><small>Consentimento LGPD</small><div>'+(p.lgpd_consent?'Aceito':'Não registrado')+'</div></div></div><div class="actions">'+(a.status==='accepted'?'<button type="button" onclick="openApplicationApprovalWhatsApp(\''+a.id+'\')">💬 WhatsApp – Avisar aprovação</button>':'<button onclick="setApplicationStatus(\''+a.id+'\',\'accepted\')">Aprovar candidatura</button>')+(a.status!=='rejected'?'<button class="danger" onclick="setApplicationStatus(\''+a.id+'\',\'rejected\')">Reprovar</button>':'')+'</div></div>';
  }));
  host.innerHTML=cards.join('');
 }
@@ -1210,7 +1135,7 @@ async function exportExcel(){
    const wb=new ExcelJS.Workbook();wb.creator='JS Eventos & Staffs';wb.created=new Date();
    const ws=wb.addWorksheet('Dados dos convocados');
    ws.columns=[
-    {header:'Foto',key:'foto',width:12},{header:'Nome completo',key:'nome',width:34},
+    {header:'Nome completo',key:'nome',width:34},
     {header:'RG',key:'rg',width:18},{header:'CPF',key:'cpf',width:18},
     {header:'Telefone / WhatsApp',key:'telefone',width:22},
     {header:'CTPS',key:'ctps',width:20},{header:'PIS',key:'pis',width:20},
@@ -1221,7 +1146,7 @@ async function exportExcel(){
    ws.views=[{state:'frozen',ySplit:1}];
    for(const r of rows){
     const p=r.staff||{};
-    const row=ws.addRow({foto:'',nome:p.full_name||'',rg:p.rg||'',cpf:p.cpf||'',
+    const row=ws.addRow({nome:p.full_name||'',rg:p.rg||'',cpf:p.cpf||'',
      telefone:p.phone||'',ctps:p.ctps||'',pis:p.pis||'',
      pix:p.pix_key||'',banco:p.pix_bank||''});
     row.height=48;row.alignment={vertical:'middle',wrapText:true};
